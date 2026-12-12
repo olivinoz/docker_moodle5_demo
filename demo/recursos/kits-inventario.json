@@ -1,0 +1,231 @@
+{
+  "inventario": "G-Academy · Aula Kit + Practica Kit",
+  "version": "1.0",
+  "actualizado": "2026-12-12",
+  "proposito": "Inventario legible por máquina de todos los elementos disponibles para construir aulas. El MCP/skill elige QUÉ elemento usar y rellena sus campos (slots); NO inventa estilos, variantes ni valores: todo lo fijo sale de la marca (geoz-css) y de este inventario.",
+
+  "frontera_decision": {
+    "pregunta": "¿La pieza produce un resultado evaluable o cambia el estado del alumno (calificación, compuerta de avance)?",
+    "no": "aula-kit (editorial / consumo: se lee o se revela, no bloquea)",
+    "si": "practica-kit (evaluable: puntúa y puede bloquear el avance)"
+  },
+
+  "marca": {
+    "origen": "geoz-css (Manual de marca GEOZ)",
+    "colores": {
+      "paper": "#f2eee3", "paper-2": "#e8e3d4", "ink": "#14232f",
+      "steel": "#0f719f", "cyan": "#21a6cc", "orange": "#f25c2e",
+      "slate": "#263234", "mist": "#a0bec6", "white": "#fefefe"
+    },
+    "semanticos_evaluacion": { "ok": "#2f7d4f", "err": "#c0392b" },
+    "tipografia": { "display": "Archivo Black", "mono": "IBM Plex Mono" },
+    "estilo": "brutalista: bordes 2px sólidos, esquinas rectas (radio 0), etiquetas en mayúsculas con tracking, foco naranja"
+  },
+
+  "ejes": {
+    "niveles": {
+      "regla_color": "Cada aula declara su nivel en <main class=\"aula aula--NIVEL\">, que fija --lvl y --on-lvl. Los elementos interactivos adoptan --lvl. EXCEPCIÓN: los callouts conservan siempre sus colores semánticos.",
+      "valores": {
+        "basico":     { "lvl": "cyan",   "on_lvl": "ink",   "barras": 1, "clase": "aula--basico" },
+        "intermedio": { "lvl": "steel",  "on_lvl": "paper", "barras": 2, "clase": "aula--intermedio" },
+        "avanzado":   { "lvl": "orange", "on_lvl": "ink",   "barras": 3, "clase": "aula--avanzado" }
+      }
+    },
+    "data_lang": {
+      "descripcion": "Identifica el lenguaje/entorno de un bloque de código o terminal. El MCP lo usa para elegir resaltado y prompt.",
+      "valores": ["python", "r", "bash", "shell", "sql", "psql", "javascript", "json", "html", "css", "yaml", "text"],
+      "descriptor_libre": "Texto a la derecha de la etiqueta (p. ej. 'Consola de QGIS', 'Terminal', 'Salida')."
+    }
+  },
+
+  "kits": {
+    "aula-kit": {
+      "rol": "editorial / consumo",
+      "css": "recursos/aula-kit.css",
+      "js": "recursos/aula-kit.js",
+      "elementos": [
+        {
+          "id": "encabezado",
+          "nombre": "Encabezado de lección",
+          "evaluable": false,
+          "selector": ".ga-lesson-head",
+          "slots": {
+            "nivel": { "tipo": "enum", "opciones": ["basico", "intermedio", "avanzado"], "requerido": true, "nota": "barras (data-on) y palabra arriba a la izquierda" },
+            "titulo": { "tipo": "texto", "requerido": true },
+            "meta": { "tipo": "texto", "requerido": false, "ejemplo": "Tema 1 · Lección 1 · 6 min" }
+          }
+        },
+        {
+          "id": "stepper-niveles",
+          "nombre": "Transitar entre niveles del mismo tema",
+          "evaluable": false,
+          "selector": ".ga-levels",
+          "slots": { "pasos": { "tipo": "lista<{texto,url,actual}>", "requerido": true } }
+        },
+        {
+          "id": "callout",
+          "nombre": "Callout",
+          "evaluable": false,
+          "selector": ".ga-callout",
+          "alineacion": "centrado siempre",
+          "colores": "semánticos fijos (NO adoptan --lvl)",
+          "variantes": ["nota", "consejo", "importante", "precaucion", "conexion"],
+          "cuando_usar": {
+            "nota": "aclaración complementaria",
+            "consejo": "atajo u optimización",
+            "importante": "error que rompe el resultado",
+            "precaucion": "riesgo reversible",
+            "conexion": "la lección depende de o se liga a una previa"
+          },
+          "slots": {
+            "variante": { "tipo": "enum", "opciones": ["nota", "consejo", "importante", "precaucion", "conexion"], "requerido": true },
+            "cuerpo": { "tipo": "richtext", "requerido": true, "max_palabras": 60 }
+          }
+        },
+        {
+          "id": "codigo",
+          "nombre": "Bloque de código",
+          "evaluable": false,
+          "selector": ".ga-code",
+          "slots": {
+            "data_lang": { "tipo": "enum", "ref": "ejes.data_lang", "requerido": true },
+            "descriptor": { "tipo": "texto", "requerido": false },
+            "codigo": { "tipo": "texto-preformateado", "requerido": true }
+          }
+        },
+        {
+          "id": "tarjetas",
+          "nombre": "Rejilla de tarjetas de concepto",
+          "evaluable": false,
+          "selector": ".ga-cards > .ga-card",
+          "slots": { "tarjetas": { "tipo": "lista<{titulo,texto}>", "requerido": true, "min": 2 } }
+        },
+        {
+          "id": "barras-nivel",
+          "nombre": "Glifo de barritas de nivel",
+          "evaluable": false,
+          "selector": ".ga-bars",
+          "slots": { "data_on": { "tipo": "enum", "opciones": [1, 2, 3], "requerido": true } }
+        },
+        {
+          "id": "acordeon",
+          "nombre": "Acordeón (preguntas rápidas / revelar)",
+          "evaluable": false,
+          "selector": ".ga-accordion > details",
+          "implementacion": "<details> nativo, sin JS",
+          "slots": { "items": { "tipo": "lista<{titulo,cuerpo}>", "requerido": true } }
+        },
+        {
+          "id": "pestanas",
+          "nombre": "Pestañas",
+          "evaluable": false,
+          "selector": ".ga-tabs[data-tabs]",
+          "declarativo": false,
+          "slots": { "pestanas": { "tipo": "lista<{etiqueta,contenido}>", "requerido": true, "min": 2 } },
+          "cuando_usar": "variantes del mismo contenido (lenguajes, SO, concepto/ejemplo)"
+        },
+        {
+          "id": "tabla",
+          "nombre": "Tabla comparativa",
+          "evaluable": false,
+          "selector": ".ga-table",
+          "slots": { "columnas": { "tipo": "lista<texto>" }, "filas": { "tipo": "lista<{encabezado,celdas}>" } }
+        },
+        {
+          "id": "termino",
+          "nombre": "Término con definición (glosario en línea)",
+          "evaluable": false,
+          "selector": ".ga-term",
+          "slots": { "termino": { "tipo": "texto" }, "definicion": { "tipo": "texto", "max_palabras": 40 } }
+        },
+        {
+          "id": "terminal",
+          "nombre": "Terminal / consola",
+          "evaluable": false,
+          "selector": ".ga-console",
+          "variantes_entorno": {
+            "bash": "$", "psql": "gis=#", "python": ">>>", "r": ">"
+          },
+          "modos": {
+            "estatica": "muestra entrada y salida ya escritas (solo lectura)",
+            "interactiva": "el alumno teclea el comando y obtiene la salida esperada; con Pista y Autoescribir. Guiada, NO evaluable. Atributo data-interactive + pasos en JSON."
+          },
+          "declarativo": true,
+          "esquema_json": {
+            "ubicacion": "<script type=\"application/json\" class=\"ga-console__steps\"> dentro del <figure>",
+            "forma": "[ { \"prompt\": \"$\", \"cmd\": \"comando\", \"out\": \"salida (\\\"\\\" si no hay)\" } ]"
+          },
+          "slots": {
+            "data_lang": { "tipo": "enum", "opciones": ["bash", "psql", "python", "r"], "requerido": true },
+            "entorno_etiqueta": { "tipo": "texto", "ejemplo": "R 4.4" }
+          }
+        },
+        {
+          "id": "flashcards",
+          "nombre": "Flashcards (voltear para revelar)",
+          "evaluable": false,
+          "selector": ".ga-flashcards > .ga-flashcard",
+          "nota": "Revela, no puntúa: por eso es aula-kit, no practica-kit.",
+          "slots": { "tarjetas": { "tipo": "lista<{frente_etiqueta,frente_texto,reverso_etiqueta,reverso_texto}>", "requerido": true } }
+        },
+        {
+          "id": "curso-interacciones",
+          "nombre": "Curso por interacciones (lienzos) + pager + progreso",
+          "evaluable": false,
+          "selector": "[data-course]",
+          "descripcion": "Composición: secuencia de 'lienzos' (.canvas). Cada lienzo hospeda elementos de aula-kit y/o practica-kit. Navegación con pager discreto y progreso por segmentos.",
+          "reglas": { "lienzos_min": 3, "lienzos_max": 7, "recomendado_basico": 5 },
+          "atributos": { "data-course": "activa el motor", "data-end": "URL al terminar (por defecto panel.html)" },
+          "slot_kit": { "selector": ".lienzo-kit", "uso": "placeholder donde entra una actividad de otro kit (p. ej. practica-kit)" }
+        }
+      ]
+    },
+
+    "practica-kit": {
+      "rol": "actividades evaluables (puntúan y pueden bloquear el avance)",
+      "css": "recursos/practica-kit.css",
+      "js": "recursos/practica-kit.js",
+      "colores": "la UI adopta --lvl del nivel; el feedback acierto/error usa verde/rojo semánticos + icono (✓/✗), nunca solo color",
+      "gating": "data-pass fija el umbral (% para aprobar). Si se alcanza → 'Siguiente lección'; si no → 'Reintentar' (no avanza). data-next-url fija el destino al aprobar.",
+      "elementos": [
+        {
+          "id": "quiz-tacometro",
+          "nombre": "Quiz con tacómetro",
+          "evaluable": true,
+          "selector": ".pk-quiz[data-quiz]",
+          "comportamiento": "una pregunta a la vez; feedback inmediato (verde ✓ / rojo ✗ y resalta la correcta); baraja preguntas y opciones en cada intento; al final tacómetro animado con marca del umbral; compuerta por data-pass.",
+          "declarativo": true,
+          "atributos": { "data-quiz": "activa", "data-pass": "umbral % (def. 80)", "data-next-url": "destino al aprobar (def. panel.html)" },
+          "esquema_json": {
+            "ubicacion": "<script type=\"application/json\"> dentro del div.pk-quiz",
+            "forma": "{ \"title\": \"\", \"questions\": [ { \"q\": \"\", \"opts\": [\"\",\"\",\"\",\"\"], \"correct\": 0 } ] }"
+          }
+        },
+        {
+          "id": "drag-and-drop",
+          "nombre": "Drag & drop · clasificar",
+          "evaluable": true,
+          "selector": ".pk-dnd[data-dnd]",
+          "comportamiento": "fichas en una bandeja se reparten en zonas (categorías); funciona arrastrando y tocando (toca ficha → toca zona); 'Comprobar' marca verde/rojo por ficha; baraja en cada intento; compuerta por data-pass.",
+          "declarativo": true,
+          "atributos": { "data-dnd": "activa", "data-pass": "umbral % (def. 80)", "data-next-url": "destino al aprobar (def. panel.html)" },
+          "esquema_json": {
+            "ubicacion": "<script type=\"application/json\"> dentro del div.pk-dnd",
+            "forma": "{ \"hint\": \"\", \"zones\": [ { \"id\": \"\", \"title\": \"\" } ], \"items\": [ { \"text\": \"\", \"cat\": \"id-de-zona\" } ] }"
+          }
+        }
+      ],
+      "pendientes": [
+        { "id": "sandbox-consola", "estado": "por-definir", "nota": "consola interactiva evaluada (tipo DataCamp, el alumno teclea y se califica). Solo entonces sería practica-kit; la terminal guiada actual es aula-kit." }
+      ]
+    }
+  },
+
+  "cursos_demo": [
+    { "archivo": "curso-shp-basico.html", "nivel": "basico", "tema": "Archivos .shp", "actividad_final": "quiz-tacometro" },
+    { "archivo": "curso-r-intermedio.html", "nivel": "intermedio", "tema": "Análisis espacial en R (sf)", "actividad_final": "quiz-tacometro", "usa": ["terminal(r)"] },
+    { "archivo": "curso-postgis-avanzado.html", "nivel": "avanzado", "tema": "PostGIS proximidad e índices", "actividad_final": "drag-and-drop", "usa": ["terminal(psql)", "pestanas", "tabla", "termino"] },
+    { "archivo": "aula-3.html", "nivel": "basico", "tema": "Galletas con mermelada", "actividad_final": "quiz-tacometro", "usa": ["flashcards", "tabla"] },
+    { "archivo": "aula-2.html", "nivel": "avanzado", "tema": "Git", "actividad_final": "drag-and-drop", "usa": ["terminal(bash)", "termino", "tabla"] }
+  ]
+}
