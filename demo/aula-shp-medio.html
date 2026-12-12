@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Archivos .shp · Medio | G-Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="recursos/favicon-png-70ead0fc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="recursos/geoz-css-666b31b8.css">
+<link rel="stylesheet" href="recursos/aula-kit.css">
+</head>
+<body>
+
+<header class="aula-bar">
+  <a href="panel.html" class="aula-bar__brand">G-Academy</a>
+  <span class="aula-bar__course">Archivos .shp · Introducción a los shapefiles</span>
+  <span class="aula-bar__spacer"></span>
+</header>
+
+<main class="aula aula--intermedio">
+
+  <nav class="ga-levels" aria-label="Nivel de la lección">
+    <a href="aula-shp-basico.html"   class="ga-levels__step is-done">Básico</a>
+    <a href="aula-shp-medio.html"    class="ga-levels__step is-current is--intermedio" aria-current="step">Medio</a>
+    <a href="aula-shp-avanzado.html" class="ga-levels__step">Avanzado</a>
+  </nav>
+
+  <article class="lesson">
+    <header class="ga-lesson-head">
+      <div class="ga-lesson-head__level"><span class="ga-bars" data-on="2"><i></i><i></i><i></i></span>Medio</div>
+      <h1 class="ga-lesson-head__title">Anatomía de un shapefile</h1>
+      <p class="ga-lesson-head__meta">Tema 1 · Lección 2 de 3 · 10 min de lectura</p>
+    </header>
+
+    <div class="ga-callout ga-callout--conexion">
+      <span class="ga-callout__label">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 9.5 9.5 6.5" stroke-linecap="round"/><path d="M7 4.6 8.2 3.4a2.6 2.6 0 0 1 3.7 3.7L10.6 8.3" stroke-linecap="round"/><path d="M9 11.4 7.8 12.6a2.6 2.6 0 0 1-3.7-3.7L5.4 7.7" stroke-linecap="round"/></svg>
+        Conexión
+      </span>
+      <div class="ga-callout__body">
+        <p>Esto continúa <a href="aula-shp-basico.html">¿Qué es un .shp? (Básico)</a>. Si no te quedó claro qué guarda un shapefile, repásalo antes de seguir.</p>
+      </div>
+    </div>
+
+    <p>Un shapefile no es un archivo, es un <strong>equipo de archivos</strong> con el mismo nombre y distinta extensión. Deben vivir en la misma carpeta y moverse juntos: si separas uno, el mapa deja de funcionar.</p>
+
+    <h3>Los archivos que lo componen</h3>
+    <ul>
+      <li><code>.shp</code> — las <strong>geometrías</strong> (las formas). Es el que da nombre al conjunto.</li>
+      <li><code>.shx</code> — el <strong>índice</strong> que conecta cada forma con sus datos. Imprescindible.</li>
+      <li><code>.dbf</code> — la <strong>tabla de atributos</strong> (nombre, superficie, etc.). Imprescindible.</li>
+      <li><code>.prj</code> — el <strong>sistema de coordenadas</strong>: en qué "idioma" están las ubicaciones. Muy recomendable.</li>
+    </ul>
+
+    <div class="ga-callout ga-callout--precaucion">
+      <span class="ga-callout__label">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2 1.5 13.5h13L8 2Z" stroke-linejoin="round"/><path d="M8 6.5v3.5M8 11.8h.01" stroke-linecap="round"/></svg>
+        Precaución
+      </span>
+      <div class="ga-callout__body">
+        <p>Si te comparten un .shp <strong>suelto</strong>, sin su <code>.shx</code> y <code>.dbf</code>, no se podrá abrir. Al enviar un shapefile, comprímelo en un <code>.zip</code> con todos sus archivos dentro.</p>
+      </div>
+    </div>
+
+    <h3>Abrirlo en QGIS</h3>
+    <p>QGIS es el programa gratuito estándar. Para cargar una capa basta con arrastrar el <code>.shp</code> a la ventana, o:</p>
+
+    <figure class="ga-code" data-lang="python">
+      <figcaption class="ga-code__lang"><span class="tag">Python</span><span>Consola de QGIS</span></figcaption>
+      <pre><span class="k">capa</span> = iface.addVectorLayer(
+    "/datos/parques.shp",   <span class="c"># ruta al .shp</span>
+    "Parques",              <span class="c"># nombre de la capa</span>
+    "ogr"                   <span class="c"># proveedor de datos</span>
+)</pre>
+    </figure>
+
+    <div class="ga-callout ga-callout--importante">
+      <span class="ga-callout__label">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 1.5 2 4v4c0 3.3 2.4 5.6 6 6.5 3.6-.9 6-3.2 6-6.5V4L8 1.5Z"/></svg>
+        Importante
+      </span>
+      <div class="ga-callout__body">
+        <p>El archivo <code>.prj</code> define el <strong>sistema de coordenadas</strong>. Sin él, QGIS no sabe dónde poner tu mapa y puede dibujarlo en medio del océano. Siempre verifica que esté presente.</p>
+      </div>
+    </div>
+
+    <h3>La tabla de atributos</h3>
+    <p>Cada forma del mapa tiene una fila en el <code>.dbf</code>. Click derecho sobre la capa → <em>Abrir tabla de atributos</em>. Ahí puedes filtrar ("parques de más de 1 hectárea") y esos filtros se reflejan en el mapa.</p>
+
+    <a class="ga-card" href="biblioteca.html">
+      <span class="ga-card__kicker">Recurso · descargable</span>
+      <span class="ga-card__title">parques_demo.zip</span>
+      <p class="ga-card__desc">Un shapefile de ejemplo completo (.shp/.shx/.dbf/.prj) para practicar la carga en QGIS.</p>
+    </a>
+
+    <nav class="lesson-nav" aria-label="Navegación de lecciones">
+      <a class="prev" href="aula-shp-basico.html"><small>Anterior · Básico</small>← ¿Qué es un .shp?</a>
+      <a class="next" href="aula-shp-avanzado.html"><small>Siguiente · Avanzado</small>Límites y buenas prácticas →</a>
+    </nav>
+  </article>
+
+</main>
+
+<footer class="aula-foot">
+  Demo de Aula Kit · experimento con scroll vertical y tarjetas redondeadas. Contenido de ejemplo.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Drag &amp; drop · Shapefiles · Básico | G-Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="recursos/favicon-png-70ead0fc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="recursos/geoz-css-666b31b8.css">
+<link rel="stylesheet" href="recursos/aula-kit.css">
+<link rel="stylesheet" href="recursos/practica-kit.css">
+</head>
+<body>
+
+<header class="aula-bar">
+  <a href="panel.html" class="aula-bar__brand">G-Academy</a>
+  <span class="aula-bar__course">Archivos .shp · Curso básico</span>
+  <span class="aula-bar__spacer"></span>
+</header>
+
+<main class="aula aula--basico pk">
+
+  <header class="ga-lesson-head">
+    <div class="ga-lesson-head__level"><span class="ga-bars" data-on="1"><i></i><i></i><i></i></span>Básico</div>
+    <h1 class="ga-lesson-head__title">Clasifica según su tipo de forma</h1>
+    <p class="ga-lesson-head__meta">practica-kit · arrastrar y soltar · mínimo 80% para avanzar</p>
+  </header>
+
+  <div class="pk-dnd" data-dnd>
+    <div class="pk-dnd__head">
+      <span class="pk-dnd__tag">Clasificar</span>
+      <span class="pk-dnd__hint">Arrastra cada ejemplo a su tipo de forma. En táctil: toca el ejemplo y luego la zona.</span>
+    </div>
+
+    <div class="pk-pool" data-drop data-cat=""></div>
+
+    <div class="pk-zones">
+      <div class="pk-zone" data-cat="punto">
+        <div class="pk-zone__title">Puntos</div>
+        <div class="pk-zone__drop" data-drop data-cat="punto"></div>
+      </div>
+      <div class="pk-zone" data-cat="linea">
+        <div class="pk-zone__title">Líneas</div>
+        <div class="pk-zone__drop" data-drop data-cat="linea"></div>
+      </div>
+      <div class="pk-zone" data-cat="poligono">
+        <div class="pk-zone__title">Polígonos</div>
+        <div class="pk-zone__drop" data-drop data-cat="poligono"></div>
+      </div>
+    </div>
+
+    <div class="pk-dnd__foot">
+      <span class="pk-fb" data-fb></span>
+      <button class="pk-btn" data-check disabled>Comprobar</button>
+    </div>
+  </div>
+
+</main>
+
+<footer class="aula-foot">G-Academy · Demo estática · practica-kit</footer>
+
+<script>
+(function(){
+  var PASS = 80;
+  var ITEMS = [
+    { text: "Un pozo de agua",        cat: "punto" },
+    { text: "Una parada de autobús",  cat: "punto" },
+    { text: "Un río",                 cat: "linea" },
+    { text: "Una avenida",            cat: "linea" },
+    { text: "Un parque",              cat: "poligono" },
+    { text: "Un lote de terreno",     cat: "poligono" }
+  ];
+
+  var ICON = '<span class="pk-token__mark">' +
+    '<svg class="ic-ok" viewBox="0 0 20 20"><path d="M4 10.5 8.5 15 16 5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '<svg class="ic-no" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5 5 15" stroke-linecap="round"/></svg>' +
+    '</span>';
+
+  var dnd   = document.querySelector('[data-dnd]');
+  var pool  = dnd.querySelector('.pk-pool');
+  var drops = Array.prototype.slice.call(dnd.querySelectorAll('[data-drop]'));
+  var foot  = dnd.querySelector('.pk-dnd__foot');
+
+  var dragged = null, selected = null, checked = false;
+
+  function shuffle(a){ for (var j=a.length-1;j>0;j--){ var k=Math.floor(Math.random()*(j+1)); var t=a[j]; a[j]=a[k]; a[k]=t; } return a; }
+  function allTokens(){ return Array.prototype.slice.call(dnd.querySelectorAll('.pk-token')); }
+  function footHTML(){ return '<span class="pk-fb" data-fb></span><button class="pk-btn" data-check disabled>Comprobar</button>'; }
+
+  function makeToken(item){
+    var t = document.createElement('div');
+    t.className = 'pk-token';
+    t.draggable = true;
+    t.dataset.cat = item.cat;
+    t.innerHTML = ICON + '<span>' + item.text + '</span>';
+
+    t.addEventListener('dragstart', function(e){
+      if (checked) return;
+      dragged = t; t.classList.add('is-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    t.addEventListener('dragend', function(){ t.classList.remove('is-dragging'); dragged = null; });
+
+    t.addEventListener('click', function(e){   // táctil / clic: seleccionar
+      if (checked) return;
+      e.stopPropagation();
+      if (selected === t){ t.classList.remove('is-selected'); selected = null; }
+      else { if (selected) selected.classList.remove('is-selected'); selected = t; t.classList.add('is-selected'); }
+    });
+    return t;
+  }
+
+  function place(token, dropEl){ dropEl.appendChild(token); updateCheck(); }
+
+  function updateCheck(){
+    var c = foot.querySelector('[data-check]');
+    if (c) c.disabled = pool.querySelectorAll('.pk-token').length > 0;
+  }
+
+  drops.forEach(function(d){
+    d.addEventListener('dragover', function(e){ if (checked) return; e.preventDefault(); d.classList.add('is-over'); });
+    d.addEventListener('dragleave', function(){ d.classList.remove('is-over'); });
+    d.addEventListener('drop', function(e){
+      if (checked) return;
+      e.preventDefault(); d.classList.remove('is-over');
+      if (dragged) place(dragged, d);
+    });
+    d.addEventListener('click', function(){   // táctil / clic: soltar la seleccionada
+      if (checked || !selected) return;
+      var s = selected; s.classList.remove('is-selected'); selected = null;
+      place(s, d);
+    });
+  });
+
+  // Delegación: un solo listener para Comprobar / Reintentar / Continuar
+  foot.addEventListener('click', function(e){
+    var el = e.target.closest('button'); if (!el) return;
+    if (el.hasAttribute('data-check') && !el.disabled) runCheck();
+    else if (el.hasAttribute('data-retry')) reset();
+    else if (el.hasAttribute('data-continue')) location.href = 'panel.html';
+  });
+
+  function runCheck(){
+    if (checked) return;
+    checked = true;
+    var tokens = allTokens(), score = 0, total = tokens.length;
+    tokens.forEach(function(t){
+      t.draggable = false;
+      var zone = t.closest('.pk-zone');
+      var cat = zone ? zone.dataset.cat : '';
+      if (cat === t.dataset.cat){ t.classList.add('is-correct'); score++; }
+      else { t.classList.add('is-wrong'); }
+    });
+    showResult(score, total);
+  }
+
+  function showResult(score, total){
+    var pct = Math.round(score / total * 100);
+    var passed = pct >= PASS;
+    foot.innerHTML =
+      '<span class="pk-fb ' + (passed ? 'ok' : 'no') + '">' +
+        (passed ? '✓ Aprobado · ' : '✗ No alcanzado · ') + score + ' de ' + total + ' (' + pct + '%)' +
+      '</span>' +
+      '<span style="margin-left:auto;display:flex;gap:10px">' +
+        (passed
+          ? '<button class="pk-btn" data-continue>Siguiente lección →</button>' +
+            '<button class="pk-btn pk-btn--ghost" data-retry>Repetir</button>'
+          : '<button class="pk-btn" data-retry>Reintentar</button>') +
+      '</span>';
+  }
+
+  function reset(){
+    checked = false; selected = null; dragged = null;
+    drops.forEach(function(d){ d.innerHTML = ''; });
+    foot.innerHTML = footHTML();
+    build();
+  }
+
+  function build(){
+    shuffle(ITEMS.slice()).forEach(function(item){ pool.appendChild(makeToken(item)); });
+    updateCheck();
+  }
+
+  document.addEventListener('click', function(){ if (selected){ selected.classList.remove('is-selected'); selected = null; } });
+
+  build();
+})();
+</script>
+
+</body>
+</html>

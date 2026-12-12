@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Archivos .shp · Avanzado | G-Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="recursos/favicon-png-70ead0fc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="recursos/geoz-css-666b31b8.css">
+<link rel="stylesheet" href="recursos/aula-kit.css">
+</head>
+<body>
+
+<header class="aula-bar">
+  <a href="panel.html" class="aula-bar__brand">G-Academy</a>
+  <span class="aula-bar__course">Archivos .shp · Introducción a los shapefiles</span>
+  <span class="aula-bar__spacer"></span>
+</header>
+
+<main class="aula aula--avanzado">
+
+  <nav class="ga-levels" aria-label="Nivel de la lección">
+    <a href="aula-shp-basico.html"   class="ga-levels__step is-done">Básico</a>
+    <a href="aula-shp-medio.html"    class="ga-levels__step is-done">Medio</a>
+    <a href="aula-shp-avanzado.html" class="ga-levels__step is-current is--avanzado" aria-current="step">Avanzado</a>
+  </nav>
+
+  <article class="lesson">
+    <header class="ga-lesson-head">
+      <div class="ga-lesson-head__level"><span class="ga-bars" data-on="3"><i></i><i></i><i></i></span>Avanzado</div>
+      <h1 class="ga-lesson-head__title">Límites y buenas prácticas</h1>
+      <p class="ga-lesson-head__meta">Tema 1 · Lección 3 de 3 · 12 min de lectura</p>
+    </header>
+
+    <p>El shapefile nació en los años 90 y arrastra limitaciones que importan en proyectos serios. Conocerlas te ahorra pérdidas de datos silenciosas.</p>
+
+    <h3>Las tres trampas clásicas</h3>
+    <ul>
+      <li><strong>Límite de 2 GB</strong> por archivo (.shp y .dbf). Capas muy grandes se truncan sin avisar.</li>
+      <li><strong>Nombres de campo de máximo 10 caracteres.</strong> <code>fecha_inauguracion</code> se recorta a <code>fecha_inau</code>.</li>
+      <li><strong>Codificación de texto frágil.</strong> Acentos y ñ pueden corromperse si el <code>.cpg</code> no declara el encoding.</li>
+    </ul>
+
+    <div class="ga-callout ga-callout--precaucion">
+      <span class="ga-callout__label">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2 1.5 13.5h13L8 2Z" stroke-linejoin="round"/><path d="M8 6.5v3.5M8 11.8h.01" stroke-linecap="round"/></svg>
+        Precaución
+      </span>
+      <div class="ga-callout__body">
+        <p>El recorte de nombres de campo a 10 caracteres puede generar <strong>columnas duplicadas</strong> (<code>poblacion_2020</code> y <code>poblacion_2021</code> → ambas <code>poblacion_</code>) y perder datos. Revisa los nombres antes de exportar.</p>
+      </div>
+    </div>
+
+    <h3>Reproyectar con la terminal</h3>
+    <p>Para cambiar el sistema de coordenadas (p. ej. de geográficas a UTM) sin abrir QGIS:</p>
+
+    <figure class="ga-code" data-lang="bash">
+      <figcaption class="ga-code__lang"><span class="tag">Bash</span><span>Terminal</span></figcaption>
+      <pre><span class="c"># Reproyectar a UTM zona 14N (EPSG:32614) con GDAL</span>
+<span class="k">ogr2ogr</span> -t_srs EPSG:32614 \
+        parques_utm.shp \
+        parques.shp
+
+<span class="c"># Convertir a GeoPackage (formato moderno, sin los límites del .shp)</span>
+<span class="k">ogr2ogr</span> -f GPKG parques.gpkg parques.shp</pre>
+    </figure>
+
+    <div class="ga-callout ga-callout--consejo">
+      <span class="ga-callout__label">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 1.5a4.5 4.5 0 0 0-2.5 8.2V12h5V9.7A4.5 4.5 0 0 0 8 1.5Z"/><path d="M6 14h4" stroke-linecap="round"/></svg>
+        Consejo
+      </span>
+      <div class="ga-callout__body">
+        <p>Para proyectos nuevos, considera <strong>GeoPackage</strong> (<code>.gpkg</code>): un solo archivo, sin límite de 2 GB, nombres de campo largos y varias capas dentro. El .shp sigue siendo el rey del intercambio, pero no de la producción.</p>
+      </div>
+    </div>
+
+    <h3>Checklist antes de entregar un shapefile</h3>
+    <ul>
+      <li>¿Están los 4 archivos (<code>.shp .shx .dbf .prj</code>) en el mismo <code>.zip</code>?</li>
+      <li>¿Los nombres de campo tienen ≤ 10 caracteres y son únicos?</li>
+      <li>¿Hay un <code>.cpg</code> declarando <code>UTF-8</code> si usas acentos?</li>
+      <li>¿El <code>.prj</code> tiene el sistema de coordenadas correcto?</li>
+    </ul>
+
+    <a class="ga-card" href="biblioteca.html">
+      <span class="ga-card__kicker">Recurso</span>
+      <span class="ga-card__title">Tabla comparativa: SHP vs GeoPackage vs GeoJSON</span>
+      <p class="ga-card__desc">Cuándo conviene cada formato según tamaño, intercambio y edición.</p>
+    </a>
+
+    <nav class="lesson-nav" aria-label="Navegación de lecciones">
+      <a class="prev" href="aula-shp-medio.html"><small>Anterior · Medio</small>← Anatomía de un shapefile</a>
+      <a class="next" href="panel.html"><small>Fin del tema</small>Volver al curso →</a>
+    </nav>
+  </article>
+
+</main>
+
+<footer class="aula-foot">
+  Demo de Aula Kit · experimento con scroll vertical y tarjetas redondeadas. Contenido de ejemplo.
+</footer>
+
+</body>
+</html>

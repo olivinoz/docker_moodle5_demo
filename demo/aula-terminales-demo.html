@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Terminales · aula-kit · Avanzado | G-Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="recursos/favicon-png-70ead0fc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="recursos/geoz-css-666b31b8.css">
+<link rel="stylesheet" href="recursos/aula-kit.css">
+</head>
+<body>
+
+<header class="aula-bar">
+  <a href="panel.html" class="aula-bar__brand">G-Academy</a>
+  <span class="aula-bar__course">SIG · Cargar y consultar datos geoespaciales</span>
+  <span class="aula-bar__spacer"></span>
+</header>
+
+<main class="aula aula--avanzado">
+
+  <article class="lesson">
+    <header class="ga-lesson-head">
+      <div class="ga-lesson-head__level"><span class="ga-bars" data-on="3"><i></i><i></i><i></i></span>Avanzado</div>
+      <h1 class="ga-lesson-head__title">Un mismo dato, cuatro entornos</h1>
+      <p class="ga-lesson-head__meta">aula-kit · elemento terminal · solo lectura</p>
+    </header>
+
+    <p>Cargar un shapefile de parques y consultarlo se hace en casi cualquier entorno SIG. Aquí lo <strong>practicas en cuatro</strong>: tú escribes el comando y, al acertar, aparece la salida esperada y avanzas. No se califica. Usa <em>Pista</em> o <em>Autoescribir</em> si te atoras.</p>
+
+    <h3>1 · Shell (bash)</h3>
+    <p>Desde la consola del sistema: cargar el shapefile a PostGIS en un solo paso.</p>
+    <figure class="ga-console" data-lang="bash" data-interactive>
+      <figcaption class="ga-console__bar">
+        <span class="ga-console__tag">bash</span>
+        <span class="ga-console__env">usuario@servidor:~$</span>
+        <span class="ga-console__live">● interactivo</span>
+      </figcaption>
+      <div class="ga-console__screen"></div>
+      <script type="application/json" class="ga-console__steps">
+      [
+        { "prompt": "$",
+          "cmd": "shp2pgsql -I -s 4326 parques.shp public.parques | psql -d gis",
+          "out": "Shapefile type: Polygon\nPostgis type: MULTIPOLYGON[2]\nINSERT 0 128\nCREATE INDEX" }
+      ]
+      </script>
+    </figure>
+
+    <h3>2 · PostgreSQL / PostGIS (psql)</h3>
+    <p>Dentro del prompt interactivo de la base: una consulta con su tabla de resultado.</p>
+    <figure class="ga-console" data-lang="psql" data-interactive>
+      <figcaption class="ga-console__bar">
+        <span class="ga-console__tag">psql</span>
+        <span class="ga-console__env">gis=#</span>
+        <span class="ga-console__live">● interactivo</span>
+      </figcaption>
+      <div class="ga-console__screen"></div>
+      <script type="application/json" class="ga-console__steps">
+      [
+        { "prompt": "gis=#",
+          "cmd": "SELECT count(*) FROM parques;",
+          "out": " count \n-------\n   128\n(1 row)" },
+        { "prompt": "gis=#",
+          "cmd": "SELECT nombre, ROUND(ST_Area(geom::geography)) AS m2 FROM parques ORDER BY m2 DESC LIMIT 3;",
+          "out": "     nombre      |   m2\n-----------------+--------\n Bosque Central  | 482913\n Parque Norte    | 120044\n Alameda         |  38771\n(3 rows)" }
+      ]
+      </script>
+    </figure>
+
+    <h3>3 · Python (PyQGIS / geopandas)</h3>
+    <p>En el intérprete de Python: leer el shapefile y revisar su sistema de coordenadas.</p>
+    <figure class="ga-console" data-lang="python" data-interactive>
+      <figcaption class="ga-console__bar">
+        <span class="ga-console__tag">python</span>
+        <span class="ga-console__env">Python 3.12</span>
+        <span class="ga-console__live">● interactivo</span>
+      </figcaption>
+      <div class="ga-console__screen"></div>
+      <script type="application/json" class="ga-console__steps">
+      [
+        { "prompt": ">>>", "cmd": "import geopandas as gpd", "out": "" },
+        { "prompt": ">>>", "cmd": "parques = gpd.read_file(\"parques.shp\")", "out": "" },
+        { "prompt": ">>>", "cmd": "parques.crs", "out": "<Geographic 2D CRS: EPSG:4326>\nName: WGS 84" },
+        { "prompt": ">>>", "cmd": "parques.geometry.type.unique()", "out": "array(['Polygon'], dtype=object)" }
+      ]
+      </script>
+    </figure>
+
+    <h3>4 · R (sf)</h3>
+    <p>En la consola de R, con el paquete <code>sf</code>.</p>
+    <figure class="ga-console" data-lang="r" data-interactive>
+      <figcaption class="ga-console__bar">
+        <span class="ga-console__tag">r</span>
+        <span class="ga-console__env">R 4.4</span>
+        <span class="ga-console__live">● interactivo</span>
+      </figcaption>
+      <div class="ga-console__screen"></div>
+      <script type="application/json" class="ga-console__steps">
+      [
+        { "prompt": ">", "cmd": "library(sf)", "out": "" },
+        { "prompt": ">", "cmd": "parques <- st_read(\"parques.shp\")",
+          "out": "Reading layer `parques' from data source ... using driver `ESRI Shapefile'\nSimple feature collection with 128 features and 6 fields\nGeometry type: POLYGON   CRS:  EPSG:4326" },
+        { "prompt": ">", "cmd": "st_crs(parques)$epsg", "out": "[1] 4326" }
+      ]
+      </script>
+    </figure>
+
+    <div class="ga-callout ga-callout--nota">
+      <span class="ga-callout__label">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 4.5h.01" stroke-linecap="round"/></svg>
+        Nota
+      </span>
+      <div class="ga-callout__body">
+        <p>Las terminales son <strong>demostrativas</strong>: muestran entrada y salida, no se teclea ni se evalúa. Por eso viven en aula-kit, no en practica-kit.</p>
+      </div>
+    </div>
+
+    <nav class="lesson-nav" aria-label="Navegación de la lección">
+      <a href="#" class="prev is-disabled">← Anterior</a>
+      <a href="panel.html" class="next">Terminar →</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="aula-foot">G-Academy · Demo estática · aula-kit · elemento terminal</footer>
+
+<script>
+/* Terminal guiada: el alumno teclea el comando y obtiene la salida esperada.
+   Pasos declarados en <script type="application/json">. No evalúa. */
+document.querySelectorAll('.ga-console[data-interactive]').forEach(function(con){
+  var screen = con.querySelector('.ga-console__screen');
+  var steps  = JSON.parse(con.querySelector('.ga-console__steps').textContent);
+  var idx = 0;
+
+  function norm(s){ return s.trim().replace(/\s+/g, ' ').replace(/;$/, '').toLowerCase(); }
+
+  function lineIn(prompt, cmd){
+    var el = document.createElement('div');
+    el.className = 'ga-console__in';
+    var p = document.createElement('span');
+    p.className = 'ga-console__prompt'; p.textContent = prompt;
+    el.appendChild(p);
+    el.appendChild(document.createTextNode(cmd));
+    return el;
+  }
+  function lineOut(text){
+    var el = document.createElement('div');
+    el.className = 'ga-console__out'; el.textContent = text;
+    return el;
+  }
+
+  function commit(typed){
+    var step = steps[idx];
+    screen.appendChild(lineIn(step.prompt, typed));
+    if (step.out && step.out.trim() !== '') screen.appendChild(lineOut(step.out));
+    idx++;
+    renderActive();
+  }
+
+  function renderActive(){
+    var old = con.querySelector('.ga-console__active');
+    if (old) old.remove();
+
+    if (idx >= steps.length){
+      var done = document.createElement('div');
+      done.className = 'ga-console__done';
+      done.textContent = '✓ Secuencia completa';
+      screen.appendChild(done);
+      return;
+    }
+
+    var step = steps[idx];
+    var wrap = document.createElement('div');
+    wrap.className = 'ga-console__active';
+
+    var form = document.createElement('form');
+    form.className = 'ga-console__form';
+    var p = document.createElement('span');
+    p.className = 'ga-console__prompt'; p.textContent = step.prompt;
+    var input = document.createElement('input');
+    input.className = 'ga-console__input';
+    input.type = 'text'; input.autocomplete = 'off'; input.spellcheck = false;
+    input.placeholder = 'escribe el comando y pulsa Enter…';
+    form.appendChild(p); form.appendChild(input);
+
+    var tools = document.createElement('div');
+    tools.className = 'ga-console__tools';
+    var bHint = document.createElement('button');
+    bHint.type = 'button'; bHint.className = 'ga-console__btn'; bHint.textContent = 'Pista';
+    var bAuto = document.createElement('button');
+    bAuto.type = 'button'; bAuto.className = 'ga-console__btn'; bAuto.textContent = 'Autoescribir';
+    var msg = document.createElement('span');
+    msg.className = 'ga-console__msg';
+    tools.appendChild(bHint); tools.appendChild(bAuto); tools.appendChild(msg);
+
+    wrap.appendChild(form); wrap.appendChild(tools);
+    screen.appendChild(wrap);
+    input.focus();
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var v = input.value;
+      if (!v.trim()) return;
+      if (norm(v) === norm(step.cmd)){ commit(v.trim()); }
+      else { msg.textContent = 'Ese comando no es el esperado aquí. Prueba de nuevo o usa Pista.'; msg.className = 'ga-console__msg bad'; }
+    });
+
+    bHint.addEventListener('click', function(){
+      msg.textContent = 'Escribe:  ' + step.cmd;
+      msg.className = 'ga-console__msg';
+      input.focus();
+    });
+
+    bAuto.addEventListener('click', function(){
+      input.value = ''; input.disabled = true; bAuto.disabled = true; bHint.disabled = true;
+      var i = 0, cmd = step.cmd;
+      var timer = setInterval(function(){
+        input.value = cmd.slice(0, ++i);
+        if (i >= cmd.length){
+          clearInterval(timer);
+          setTimeout(function(){ commit(cmd.trim()); }, 260);
+        }
+      }, 38);
+    });
+  }
+
+  renderActive();
+});
+</script>
+
+</body>
+</html>

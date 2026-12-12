@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Archivos .shp · Básico | G-Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="recursos/favicon-png-70ead0fc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="recursos/geoz-css-666b31b8.css">
+<link rel="stylesheet" href="recursos/aula-kit.css">
+</head>
+<body>
+
+<header class="aula-bar">
+  <a href="panel.html" class="aula-bar__brand">G-Academy</a>
+  <span class="aula-bar__course">Archivos .shp · Introducción a los shapefiles</span>
+  <span class="aula-bar__spacer"></span>
+</header>
+
+<main class="aula aula--basico">
+
+  <!-- Stepper: transitar por niveles del mismo tema -->
+  <nav class="ga-levels" aria-label="Nivel de la lección">
+    <a href="aula-shp-basico.html"   class="ga-levels__step is-current is--basico" aria-current="step">Básico</a>
+    <a href="aula-shp-medio.html"    class="ga-levels__step">Medio</a>
+    <a href="aula-shp-avanzado.html" class="ga-levels__step">Avanzado</a>
+  </nav>
+
+  <article class="lesson">
+    <header class="ga-lesson-head">
+      <div class="ga-lesson-head__level"><span class="ga-bars" data-on="1"><i></i><i></i><i></i></span>Básico</div>
+      <h1 class="ga-lesson-head__title">¿Qué es un archivo .shp?</h1>
+      <p class="ga-lesson-head__meta">Tema 1 · Lección 1 de 3 · 6 min de lectura</p>
+    </header>
+
+    <p>Un <strong>shapefile</strong> es uno de los formatos más usados para guardar <em>mapas digitales</em>: lugares, calles, lotes, ríos o zonas, con su forma y su ubicación en el mundo real. Cuando alguien te pasa un ".shp", te está pasando información geográfica lista para abrir en un programa de mapas.</p>
+
+    <p>Piensa en él como una <strong>capa de un mapa</strong>: una capa puede ser "todos los parques de la ciudad", otra "las avenidas principales". Cada capa es un shapefile.</p>
+
+    <div class="ga-callout ga-callout--nota">
+      <span class="ga-callout__label">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 4.5h.01" stroke-linecap="round"/></svg>
+        Nota
+      </span>
+      <div class="ga-callout__body">
+        <p>Aunque se llame ".shp", en realidad un shapefile es un <strong>conjunto de varios archivos</strong> que viajan juntos. En el nivel Medio verás cuáles y por qué.</p>
+      </div>
+    </div>
+
+    <h3>¿Para qué sirve?</h3>
+    <p>Un shapefile guarda dos cosas a la vez:</p>
+    <ul>
+      <li><strong>La forma y ubicación</strong> — dónde está cada cosa en el mapa (un punto, una línea o un área).</li>
+      <li><strong>Los datos de cada cosa</strong> — por ejemplo, el nombre del parque, su superficie o su año de creación.</li>
+    </ul>
+
+    <div class="ga-callout ga-callout--consejo">
+      <span class="ga-callout__label">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 1.5a4.5 4.5 0 0 0-2.5 8.2V12h5V9.7A4.5 4.5 0 0 0 8 1.5Z"/><path d="M6 14h4" stroke-linecap="round"/></svg>
+        Consejo
+      </span>
+      <div class="ga-callout__body">
+        <p>¿Solo quieres <em>ver</em> un shapefile sin instalar nada? Arrástralo a un visor web como <code>geojson.io</code> o <code>mapshaper.org</code>. Para trabajar en serio, usarás QGIS (gratis).</p>
+      </div>
+    </div>
+
+    <h3>Los tres tipos de forma</h3>
+    <p>Todo shapefile contiene <strong>un solo tipo</strong> de forma:</p>
+    <ul>
+      <li><strong>Puntos</strong> — lugares exactos: una tienda, un pozo, una parada de bus.</li>
+      <li><strong>Líneas</strong> — recorridos: una calle, un río, una ruta.</li>
+      <li><strong>Polígonos</strong> — áreas: un país, un lote, una zona inundable.</li>
+    </ul>
+
+    <a class="ga-card" href="catalogo-publico.html">
+      <span class="ga-card__kicker">Recurso</span>
+      <span class="ga-card__title">Glosario: términos de SIG</span>
+      <p class="ga-card__desc">Punto, línea, polígono, capa, atributo. Dos minutos para tener el vocabulario base.</p>
+    </a>
+
+    <p>Con esto ya sabes <em>qué es</em> y <em>para qué sirve</em> un .shp. En el nivel <strong>Medio</strong> lo abrimos de verdad y vemos de qué archivos está hecho.</p>
+
+    <nav class="lesson-nav" aria-label="Navegación de lecciones">
+      <span class="prev is-disabled"><small>Anterior</small>Inicio del tema</span>
+      <a class="next" href="aula-shp-medio.html"><small>Siguiente · Medio</small>Anatomía de un shapefile →</a>
+    </nav>
+  </article>
+
+</main>
+
+<footer class="aula-foot">
+  Demo de Aula Kit · experimento con scroll vertical y tarjetas redondeadas. Contenido de ejemplo.
+</footer>
+
+</body>
+</html>

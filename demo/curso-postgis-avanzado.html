@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PostGIS · Proximidad e índices GiST · Avanzado | G-Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="recursos/favicon-png-70ead0fc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="recursos/geoz-css-666b31b8.css">
+<link rel="stylesheet" href="recursos/aula-kit.css">
+<link rel="stylesheet" href="recursos/practica-kit.css">
+<script src="recursos/aula-kit.js" defer></script>
+<script src="recursos/practica-kit.js" defer></script>
+</head>
+<body>
+
+<header class="aula-bar">
+  <a href="panel.html" class="aula-bar__brand">G-Academy</a>
+  <span class="aula-bar__course">PostGIS · Consultas espaciales a escala</span>
+  <span class="aula-bar__spacer"></span>
+</header>
+
+<main class="aula aula--avanzado pk" data-course data-end="panel.html">
+
+  <header class="ga-lesson-head">
+    <div class="ga-lesson-head__level"><span class="ga-bars" data-on="3"><i></i><i></i><i></i></span>Avanzado</div>
+    <h1 class="ga-lesson-head__title">Proximidad a escala: <code>ST_DWithin</code> e índices GiST</h1>
+    <div class="progress" aria-label="Progreso del curso">
+      <span class="progress__seg"></span><span class="progress__seg"></span><span class="progress__seg"></span><span class="progress__seg"></span><span class="progress__seg"></span>
+      <span class="progress__count"></span>
+    </div>
+  </header>
+
+  <article class="lesson">
+
+    <!-- 1 -->
+    <section class="canvas" data-canvas="1">
+      <p class="canvas__kicker">Interacción 1 · El problema</p>
+      <p>Encontrar “lo que está cerca de un punto” es trivial con pocos registros y letal con millones. La diferencia casi nunca está en el dato: está en si la consulta <strong>puede apoyarse en un índice espacial</strong>.</p>
+      <div class="ga-callout ga-callout--conexion">
+        <span class="ga-callout__label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 10 10 6M5.5 8.5 4 10a2.5 2.5 0 0 0 3.5 3.5L9 12M10.5 7.5 12 6a2.5 2.5 0 0 0-3.5-3.5L7 4" stroke-linecap="round"/></svg> Conexión</span>
+        <div class="ga-callout__body"><p>Asume que ya creaste un índice <span class="ga-term" tabindex="0">GiST<span class="ga-term__def">Generalized Search Tree: el índice que PostGIS usa para geometrías. Indexa la caja envolvente de cada forma.</span></span> sobre tu columna de geometría (lección “Índices espaciales”, nivel Medio).</p></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="canvas" data-canvas="2">
+      <p class="canvas__kicker">Interacción 2 · El error clásico</p>
+      <p>La forma intuitiva de pedir “comercios a menos de 500 m” es calcular la distancia y compararla. Funciona… y no escala:</p>
+      <figure class="ga-code" data-lang="sql">
+        <figcaption class="ga-code__lang"><span class="tag">SQL</span><span>Consulta ingenua</span></figcaption>
+        <pre><span class="k">SELECT</span> id, nombre
+<span class="k">FROM</span> comercios
+<span class="k">WHERE</span> ST_Distance(geom, <span class="k">ST_SetSRID</span>(ST_MakePoint(-99.16, 19.42), <span class="s">4326</span>)::geography) &lt; <span class="s">500</span>;</pre>
+      </figure>
+      <div class="ga-callout ga-callout--precaucion">
+        <span class="ga-callout__label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 1.5 15 14H1z"/><path d="M8 6v4M8 12h.01" stroke-linecap="round"/></svg> Precaución</span>
+        <div class="ga-callout__body"><p><code>ST_Distance</code> en el <code>WHERE</code> se evalúa fila por fila: el planificador no usa el índice y hace un <em>sequential scan</em>.</p></div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="canvas" data-canvas="3">
+      <p class="canvas__kicker">Interacción 3 · La forma correcta</p>
+      <p>Reescribe el filtro con <code>ST_DWithin</code>: consulta primero la <span class="ga-term" tabindex="0">caja envolvente<span class="ga-term__def">Bounding box: el rectángulo mínimo que contiene a la geometría. Es lo que el índice GiST compara primero.</span></span> vía el índice y solo refina las candidatas.</p>
+      <div class="ga-tabs" data-tabs>
+        <div class="ga-tabs__nav">
+          <button class="ga-tabs__tab is-active" data-tab="t1">Consulta</button>
+          <button class="ga-tabs__tab" data-tab="t2">Plan (EXPLAIN)</button>
+          <button class="ga-tabs__tab" data-tab="t3">Resultado</button>
+        </div>
+        <div class="ga-tabs__panel is-active" data-panel="t1">
+          <figure class="ga-code" data-lang="sql">
+            <figcaption class="ga-code__lang"><span class="tag">SQL</span><span>Con índice</span></figcaption>
+            <pre><span class="k">SELECT</span> id, nombre
+<span class="k">FROM</span> comercios
+<span class="k">WHERE</span> ST_DWithin(geom::geography,
+                 <span class="k">ST_SetSRID</span>(ST_MakePoint(-99.16, 19.42), <span class="s">4326</span>)::geography,
+                 <span class="s">500</span>);</pre>
+          </figure>
+        </div>
+        <div class="ga-tabs__panel" data-panel="t2">
+          <figure class="ga-code" data-lang="text">
+            <figcaption class="ga-code__lang"><span class="tag">Texto</span><span>EXPLAIN ANALYZE</span></figcaption>
+            <pre><span class="c">Index Scan using comercios_geom_gist on comercios</span>
+  Index Cond: (geom && _st_expand(...))
+  <span class="c">Execution Time: 3.2 ms</span></pre>
+          </figure>
+        </div>
+        <div class="ga-tabs__panel" data-panel="t3">
+          <p>42 comercios en el radio, usando el índice. La misma consulta con <code>ST_Distance</code> tardaba 1 900 ms.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="canvas" data-canvas="4">
+      <p class="canvas__kicker">Interacción 4 · Pruébalo y compáralo</p>
+      <p>Escribe la consulta en la terminal de la base y observa el resultado:</p>
+      <figure class="ga-console" data-lang="psql" data-interactive>
+        <figcaption class="ga-console__bar"><span class="ga-console__tag">psql</span><span class="ga-console__env">gis=#</span><span class="ga-console__live">● interactivo</span></figcaption>
+        <div class="ga-console__screen"></div>
+        <script type="application/json" class="ga-console__steps">
+        [
+          { "prompt":"gis=#", "cmd":"SELECT count(*) FROM comercios WHERE ST_DWithin(geom::geography, ST_SetSRID(ST_MakePoint(-99.16,19.42),4326)::geography, 500);",
+            "out":" count \n-------\n    42\n(1 row)" }
+        ]
+        </script>
+      </figure>
+      <table class="ga-table">
+        <thead><tr><th>&nbsp;</th><th>ST_Distance &lt; 500</th><th>ST_DWithin(…, 500)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Usa índice GiST</th><td>No</td><td>Sí</td></tr>
+          <tr><th scope="row">Recorrido</th><td>Tabla completa</td><td>Solo candidatas</td></tr>
+          <tr><th scope="row">Unidad del radio</th><td>Grados (si geometry)</td><td>Metros (si geography)</td></tr>
+          <tr><th scope="row">Escala a millones</th><td>No</td><td>Sí</td></tr>
+        </tbody>
+      </table>
+      <div class="ga-callout ga-callout--importante">
+        <span class="ga-callout__label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 1.5 15 14H1z"/><path d="M8 6v4M8 12h.01" stroke-linecap="round"/></svg> Importante</span>
+        <div class="ga-callout__body"><p>Cuida el <span class="ga-term" tabindex="0">SRID<span class="ga-term__def">Spatial Reference ID: el sistema de coordenadas (4326 = WGS84). Mezclarlos da resultados erróneos.</span></span>: con <code>geography</code> el radio va en metros; con <code>geometry</code> en 4326 iría en grados.</p></div>
+      </div>
+    </section>
+
+    <!-- 5 · Actividad de evaluación -->
+    <section class="canvas" data-canvas="5">
+      <p class="canvas__kicker">Interacción 5 · Actividad de evaluación</p>
+      <p>Clasifica cada caso según si <strong>aprovecha el índice espacial</strong>. Necesitas 80% para completar el módulo.</p>
+      <div class="pk-dnd" data-dnd data-pass="80" data-next-url="panel.html">
+        <script type="application/json">
+        { "hint": "Arrastra cada caso a su columna. En táctil: toca el caso y luego la columna.",
+          "zones": [ { "id": "si", "title": "Aprovecha el índice" }, { "id": "no", "title": "No lo aprovecha" } ],
+          "items": [
+            { "text": "ST_DWithin(geom, p, 500)", "cat": "si" },
+            { "text": "geom && ST_Expand(p, 0.01)", "cat": "si" },
+            { "text": "Índice GiST sobre geom + ANALYZE", "cat": "si" },
+            { "text": "ST_Distance(geom, p) < 500 en el WHERE", "cat": "no" },
+            { "text": "ORDER BY ST_Distance(geom, p) sin filtro espacial", "cat": "no" },
+            { "text": "Función que transforma geom en cada fila del WHERE", "cat": "no" }
+          ] }
+        </script>
+      </div>
+    </section>
+
+    <nav class="lesson-nav" aria-label="Navegación de interacciones">
+      <a href="#" class="prev" data-prev>← Anterior</a>
+      <a href="#" class="next" data-next>Siguiente →</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="aula-foot">G-Academy · Demo estática · aula-kit + practica-kit · Avanzado</footer>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Archivos .shp · Curso básico | G-Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="recursos/favicon-png-70ead0fc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="recursos/geoz-css-666b31b8.css">
+<link rel="stylesheet" href="recursos/aula-kit.css">
+<link rel="stylesheet" href="recursos/practica-kit.css">
+<script src="recursos/aula-kit.js" defer></script>
+<script src="recursos/practica-kit.js" defer></script>
+</head>
+<body>
+
+<header class="aula-bar">
+  <a href="panel.html" class="aula-bar__brand">G-Academy</a>
+  <span class="aula-bar__course">Archivos .shp · Curso básico</span>
+  <span class="aula-bar__spacer"></span>
+</header>
+
+<main class="aula aula--basico pk" data-course data-end="panel.html">
+
+  <header class="ga-lesson-head">
+    <div class="ga-lesson-head__level"><span class="ga-bars" data-on="1"><i></i><i></i><i></i></span>Básico</div>
+    <h1 class="ga-lesson-head__title">Primer contacto con los shapefiles</h1>
+    <div class="progress" aria-label="Progreso del curso">
+      <span class="progress__seg"></span><span class="progress__seg"></span><span class="progress__seg"></span><span class="progress__seg"></span><span class="progress__seg"></span>
+      <span class="progress__count"></span>
+    </div>
+  </header>
+
+  <article class="lesson">
+
+    <!-- 1 -->
+    <section class="canvas" data-canvas="1">
+      <p class="canvas__kicker">Interacción 1 · Qué es</p>
+      <p>Un <strong>shapefile</strong> es uno de los formatos más usados para guardar <em>mapas digitales</em>: lugares, calles, lotes, ríos o zonas, con su forma y su ubicación en el mundo real. Cuando alguien te pasa un “.shp”, te está pasando información geográfica lista para abrir.</p>
+      <p>Piensa en él como una <strong>capa de un mapa</strong>: una capa puede ser “todos los parques de la ciudad”, otra “las avenidas principales”. Cada capa es un shapefile.</p>
+      <div class="ga-callout ga-callout--nota">
+        <span class="ga-callout__label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 4.5h.01" stroke-linecap="round"/></svg> Nota</span>
+        <div class="ga-callout__body"><p>Aunque se llame “.shp”, en realidad es un <strong>conjunto de varios archivos</strong> que viajan juntos. Lo verás en la interacción 4.</p></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="canvas" data-canvas="2">
+      <p class="canvas__kicker">Interacción 2 · Para qué sirve</p>
+      <p>Un shapefile guarda <strong>dos cosas a la vez</strong>:</p>
+      <ul>
+        <li><strong>La forma y ubicación</strong> — dónde está cada cosa: un punto, una línea o un área.</li>
+        <li><strong>Los datos de cada cosa</strong> — nombre del parque, superficie, año de creación…</li>
+      </ul>
+      <p>Por eso con un solo archivo puedes <em>ver</em> el mapa y <em>consultar</em> la información de cada elemento.</p>
+      <div class="ga-callout ga-callout--consejo">
+        <span class="ga-callout__label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" stroke-linecap="round"/><circle cx="8" cy="8" r="3"/></svg> Consejo</span>
+        <div class="ga-callout__body"><p>Si abres un shapefile y solo ves formas sin nombres, revisa que su tabla de datos venga incluida.</p></div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="canvas" data-canvas="3">
+      <p class="canvas__kicker">Interacción 3 · Tres tipos de forma</p>
+      <p>Todo lo que guarda un shapefile cabe en una de tres formas. Un mismo shapefile usa <strong>una sola</strong>.</p>
+      <div class="ga-cards">
+        <div class="ga-card"><div class="ga-card__title">Puntos</div><p>Un lugar exacto: un pozo, una parada.</p></div>
+        <div class="ga-card"><div class="ga-card__title">Líneas</div><p>Algo que recorre: una calle, un río.</p></div>
+        <div class="ga-card"><div class="ga-card__title">Polígonos</div><p>Un área cerrada: un parque, un lote.</p></div>
+      </div>
+      <h3>Repaso rápido</h3>
+      <p>Voltea las tarjetas para recordar qué guarda cada archivo del conjunto:</p>
+      <div class="ga-flashcards">
+        <button class="ga-flashcard" type="button"><div class="ga-flashcard__inner">
+          <div class="ga-flashcard__face ga-flashcard__front"><div class="ga-flashcard__label">Extensión</div><div class="ga-flashcard__text">.shp</div><div class="ga-flashcard__hint">Voltear ↻</div></div>
+          <div class="ga-flashcard__face ga-flashcard__back"><div class="ga-flashcard__label">Guarda</div><div class="ga-flashcard__text">Las formas (geometrías).</div></div>
+        </div></button>
+        <button class="ga-flashcard" type="button"><div class="ga-flashcard__inner">
+          <div class="ga-flashcard__face ga-flashcard__front"><div class="ga-flashcard__label">Extensión</div><div class="ga-flashcard__text">.dbf</div><div class="ga-flashcard__hint">Voltear ↻</div></div>
+          <div class="ga-flashcard__face ga-flashcard__back"><div class="ga-flashcard__label">Guarda</div><div class="ga-flashcard__text">La tabla de datos.</div></div>
+        </div></button>
+        <button class="ga-flashcard" type="button"><div class="ga-flashcard__inner">
+          <div class="ga-flashcard__face ga-flashcard__front"><div class="ga-flashcard__label">Extensión</div><div class="ga-flashcard__text">.prj</div><div class="ga-flashcard__hint">Voltear ↻</div></div>
+          <div class="ga-flashcard__face ga-flashcard__back"><div class="ga-flashcard__label">Guarda</div><div class="ga-flashcard__text">El sistema de coordenadas.</div></div>
+        </div></button>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="canvas" data-canvas="4">
+      <p class="canvas__kicker">Interacción 4 · No es uno, son varios</p>
+      <p>Al guardar un shapefile llamado <code>parques</code> aparecen varios archivos con el mismo nombre. Deben <strong>viajar siempre juntos</strong>:</p>
+      <figure class="ga-code" data-lang="text">
+        <figcaption class="ga-code__lang"><span class="tag">Texto</span><span>Contenido de la carpeta</span></figcaption>
+        <pre>parques.shp   <span class="c"># las formas</span>
+parques.shx   <span class="c"># el índice</span>
+parques.dbf   <span class="c"># la tabla de datos</span>
+parques.prj   <span class="c"># el sistema de coordenadas</span></pre>
+      </figure>
+      <div class="ga-callout ga-callout--importante">
+        <span class="ga-callout__label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 1.5 15 14H1z"/><path d="M8 6v4M8 12h.01" stroke-linecap="round"/></svg> Importante</span>
+        <div class="ga-callout__body"><p>Si copias solo el <code>.shp</code> y dejas atrás el <code>.dbf</code> o el <code>.prj</code>, el mapa se abre incompleto o en el lugar equivocado.</p></div>
+      </div>
+    </section>
+
+    <!-- 5 · Actividad de módulo -->
+    <section class="canvas" data-canvas="5">
+      <p class="canvas__kicker">Interacción 5 · Actividad de módulo</p>
+      <p>Demuestra lo aprendido. Necesitas <strong>80%</strong> para completar el módulo.</p>
+      <div class="pk-quiz" data-quiz data-pass="80" data-next-url="panel.html">
+        <script type="application/json">
+        { "title": "Shapefiles · comprobación",
+          "questions": [
+            { "q": "¿Qué guarda un shapefile además de la forma?", "opts": ["Su ubicación y sus datos", "Solo un color", "Una imagen del mapa", "El historial de ediciones"], "correct": 0 },
+            { "q": "¿Qué tipos de forma combina un mismo shapefile?", "opts": ["Puntos y polígonos a la vez", "Uno solo: puntos, líneas o polígonos", "Los tres a la vez", "Ninguno"], "correct": 1 },
+            { "q": "Si copias solo el .shp, ¿qué pasa?", "opts": ["Funciona igual", "Se abre más rápido", "El mapa se abre incompleto o mal ubicado", "Se vuelve PDF"], "correct": 2 },
+            { "q": "¿Para qué sirve el .dbf?", "opts": ["Guarda el sistema de coordenadas", "Guarda la tabla de datos", "Es una copia de seguridad", "Comprime el archivo"], "correct": 1 },
+            { "q": "Mejor descripción de un shapefile:", "opts": ["Un documento de texto", "Una hoja de cálculo", "Una capa de mapa con forma + datos", "Una foto satelital"], "correct": 2 }
+          ] }
+        </script>
+      </div>
+    </section>
+
+    <nav class="lesson-nav" aria-label="Navegación de interacciones">
+      <a href="#" class="prev" data-prev>← Anterior</a>
+      <a href="#" class="next" data-next>Siguiente →</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="aula-foot">G-Academy · Demo estática · aula-kit + practica-kit</footer>
+</body>
+</html>

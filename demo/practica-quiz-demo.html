@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Quiz · Shapefiles · Básico | G-Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="recursos/favicon-png-70ead0fc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="recursos/geoz-css-666b31b8.css">
+<link rel="stylesheet" href="recursos/aula-kit.css">
+<link rel="stylesheet" href="recursos/practica-kit.css">
+</head>
+<body>
+
+<header class="aula-bar">
+  <a href="panel.html" class="aula-bar__brand">G-Academy</a>
+  <span class="aula-bar__course">Archivos .shp · Curso básico</span>
+  <span class="aula-bar__spacer"></span>
+</header>
+
+<main class="aula aula--basico pk">
+
+  <header class="ga-lesson-head">
+    <div class="ga-lesson-head__level"><span class="ga-bars" data-on="1"><i></i><i></i><i></i></span>Básico</div>
+    <h1 class="ga-lesson-head__title">Comprobación: ¿dominas los shapefiles?</h1>
+    <p class="ga-lesson-head__meta">practica-kit · 5 preguntas · mínimo 80% para avanzar</p>
+  </header>
+
+  <div class="pk-quiz" data-quiz>
+    <div class="pk-quiz__head">
+      <span class="pk-quiz__tag">Quiz</span>
+      <span class="pk-quiz__title">Elige una opción</span>
+      <span class="pk-quiz__count" data-count></span>
+    </div>
+    <div class="pk-quiz__body" data-body></div>
+    <div class="pk-quiz__foot">
+      <span class="pk-fb" data-fb></span>
+      <button class="pk-btn" data-next disabled>Siguiente</button>
+    </div>
+  </div>
+
+</main>
+
+<footer class="aula-foot">G-Academy · Demo estática · practica-kit</footer>
+
+<script>
+(function(){
+  var PASS = 80;
+  var QUIZ = [
+    { q: "¿Qué guarda un shapefile además de la forma de cada elemento?",
+      opts: ["Su ubicación y sus datos (atributos)", "Solo un color de relleno", "Un archivo de imagen del mapa", "El historial de ediciones"],
+      correct: 0 },
+    { q: "Un mismo shapefile, ¿qué tipos de forma puede combinar?",
+      opts: ["Puntos y polígonos a la vez", "Uno solo: puntos, líneas o polígonos", "Cualquier combinación de los tres", "Ninguno; solo texto"],
+      correct: 1 },
+    { q: "Si solo copias el archivo .shp y dejas el resto, ¿qué pasa?",
+      opts: ["Funciona igual", "Se abre más rápido", "El mapa se abre incompleto o en el lugar equivocado", "Se convierte en PDF"],
+      correct: 2 },
+    { q: "¿Para qué sirve el archivo .dbf del conjunto?",
+      opts: ["Guarda el sistema de coordenadas", "Guarda la tabla de datos (nombres, superficie…)", "Es una copia de seguridad", "Comprime el shapefile"],
+      correct: 1 },
+    { q: "¿Cuál sería una buena descripción de un shapefile?",
+      opts: ["Un documento de texto", "Una hoja de cálculo sin mapa", "Una capa de mapa con forma + datos", "Una foto satelital"],
+      correct: 2 }
+  ];
+
+  var box   = document.querySelector('[data-quiz]');
+  var body  = box.querySelector('[data-body]');
+  var count = box.querySelector('[data-count]');
+  var fb    = box.querySelector('[data-fb]');
+  var next  = box.querySelector('[data-next]');
+
+  var deck = [], i = 0, score = 0, answered = false;
+
+  function shuffle(a){ for (var j=a.length-1;j>0;j--){ var k=Math.floor(Math.random()*(j+1)); var t=a[j]; a[j]=a[k]; a[k]=t; } return a; }
+  function buildRound(){
+    var qs = QUIZ.map(function(item){
+      var order = shuffle(item.opts.map(function(_, n){ return n; }));
+      return { q:item.q, opts:order.map(function(k){ return item.opts[k]; }), correct:order.indexOf(item.correct) };
+    });
+    return shuffle(qs);
+  }
+
+  var ICON = '<span class="pk-opt__mark">' +
+    '<svg class="ic-ok" viewBox="0 0 20 20"><path d="M4 10.5 8.5 15 16 5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '<svg class="ic-no" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5 5 15" stroke-linecap="round"/></svg>' +
+    '</span>';
+
+  function renderQuestion(){
+    answered = false;
+    var item = deck[i];
+    count.textContent = (i + 1) + ' / ' + deck.length;
+    fb.textContent = ''; fb.className = 'pk-fb';
+    next.disabled = true;
+    next.textContent = (i === deck.length - 1) ? 'Ver resultado' : 'Siguiente';
+
+    body.innerHTML = '<p class="pk-quiz__q">' + item.q + '</p>' +
+      item.opts.map(function(opt, n){
+        return '<button class="pk-opt" data-i="' + n + '">' + ICON +
+               '<span>' + opt + '</span></button>';
+      }).join('');
+
+    body.querySelectorAll('.pk-opt').forEach(function(btn){
+      btn.addEventListener('click', function(){ choose(parseInt(btn.dataset.i, 10)); });
+    });
+  }
+
+  function choose(chosen){
+    if (answered) return;
+    answered = true;
+    var item = deck[i];
+    var opts = body.querySelectorAll('.pk-opt');
+    opts.forEach(function(b){ b.disabled = true; });
+
+    opts[item.correct].classList.add('is-correct');           // siempre resalta la correcta en verde
+    if (chosen === item.correct){
+      score++;
+      fb.textContent = '¡Correcto!'; fb.className = 'pk-fb ok';
+    } else {
+      opts[chosen].classList.add('is-wrong');                 // la elegida en rojo
+      fb.textContent = 'Incorrecto. La respuesta correcta está en verde.'; fb.className = 'pk-fb no';
+    }
+    next.disabled = false;
+  }
+
+  next.addEventListener('click', function(){
+    if (!answered) return;
+    if (i < deck.length - 1){ i++; renderQuestion(); }
+    else { renderResult(); }
+  });
+
+  function polar(r, pct){ // centro (100,100); 0%=izq(180°) · 100%=der(0°)
+    var t = Math.PI * (1 - pct / 100);
+    return { x: 100 + r * Math.cos(t), y: 100 - r * Math.sin(t) };
+  }
+
+  function renderResult(){
+    var total = deck.length;
+    var pct = Math.round(score / total * 100);
+    var passed = pct >= PASS;
+    var minN = Math.ceil(PASS / 100 * total);     // correctas mínimas para aprobar
+    var color = passed ? '#2f7d4f' : '#c0392b';
+    var ARC = Math.PI * 80;                        // longitud del semicírculo r=80
+
+    var tick = polar(88, PASS), tickIn = polar(72, PASS), tickLab = polar(101, PASS);
+    var n0 = polar(66, 0);                          // aguja al inicio (0%, apunta a la izquierda)
+
+    box.querySelector('.pk-quiz__head').style.display = 'none';
+    box.querySelector('.pk-quiz__foot').style.display = 'none';
+
+    body.innerHTML =
+      '<div class="pk-result">' +
+        '<svg class="pk-gauge" viewBox="0 0 200 116" role="img" aria-label="Resultado ' + pct + '%">' +
+          '<path class="pk-gauge__track" d="M20 100 A80 80 0 0 1 180 100"/>' +
+          '<path class="pk-gauge__val" d="M20 100 A80 80 0 0 1 180 100" style="stroke:' + color + ';stroke-dasharray:0 1000"/>' +
+          '<line class="pk-gauge__tick" x1="' + tick.x.toFixed(1) + '" y1="' + tick.y.toFixed(1) + '" x2="' + tickIn.x.toFixed(1) + '" y2="' + tickIn.y.toFixed(1) + '"/>' +
+          '<text class="pk-gauge__cap" x="' + tickLab.x.toFixed(1) + '" y="' + tickLab.y.toFixed(1) + '" text-anchor="middle">80%</text>' +
+          '<text class="pk-gauge__num" x="100" y="86" text-anchor="middle" style="fill:' + color + '">0%</text>' +
+          '<line class="pk-gauge__needle" x1="100" y1="100" x2="' + n0.x.toFixed(1) + '" y2="' + n0.y.toFixed(1) + '"/>' +
+          '<circle class="pk-gauge__hub" cx="100" cy="100" r="6"/>' +
+        '</svg>' +
+        '<p class="pk-verdict ' + (passed ? 'ok' : 'no') + '">' + (passed ? 'Aprobado' : 'No alcanzado') + '</p>' +
+        '<p class="pk-sub">' + score + ' de ' + total + ' correctas. ' +
+          (passed
+            ? 'Superaste el mínimo del 80%. Puedes avanzar a la siguiente lección.'
+            : 'Necesitas al menos 80% (' + minN + ' de ' + total + ') para avanzar. Repasa y vuelve a intentarlo.') +
+        '</p>' +
+        '<div class="pk-result__btns">' +
+          (passed
+            ? '<button class="pk-btn" data-continue>Siguiente lección →</button>' +
+              '<button class="pk-btn pk-btn--ghost" data-retry>Repetir</button>'
+            : '<button class="pk-btn" data-retry>Reintentar</button>') +
+        '</div>' +
+      '</div>';
+
+    // Animación: aguja + arco + número suben de 0 al % final
+    var valPath = body.querySelector('.pk-gauge__val');
+    var needle  = body.querySelector('.pk-gauge__needle');
+    var num     = body.querySelector('.pk-gauge__num');
+    var start = null, dur = 1100;
+    function step(ts){
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / dur);
+      var e = 1 - Math.pow(1 - p, 3);              // easeOutCubic
+      var v = pct * e;
+      valPath.style.strokeDasharray = ((v / 100) * ARC).toFixed(1) + ' 1000';
+      var nd = polar(66, v);
+      needle.setAttribute('x2', nd.x.toFixed(1));
+      needle.setAttribute('y2', nd.y.toFixed(1));
+      num.textContent = Math.round(v) + '%';
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+
+    var retry = body.querySelector('[data-retry]');
+    if (retry) retry.addEventListener('click', reset);
+    var cont = body.querySelector('[data-continue]');
+    if (cont) cont.addEventListener('click', function(){ location.href = 'panel.html'; });
+  }
+
+  function reset(){
+    i = 0; score = 0; deck = buildRound();
+    box.querySelector('.pk-quiz__head').style.display = '';
+    box.querySelector('.pk-quiz__foot').style.display = '';
+    renderQuestion();
+  }
+
+  deck = buildRound();
+  renderQuestion();
+})();
+</script>
+
+</body>
+</html>

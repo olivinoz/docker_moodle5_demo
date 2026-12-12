@@ -1,0 +1,228 @@
+/* ============================================================
+   Aula Kit · G-Academy — estilos de aula (DEMO)
+   Usa las variables que ya define geoz-css:
+   --paper --ink --steel --cyan --orange --slate --mist --white
+   --display --mono
+
+   NIVELES (color fijado):
+     Básico      = cyan     (--lvl)
+     Intermedio  = steel    (--lvl)
+     Avanzado    = orange   (--lvl)
+   Cada lección declara su nivel con una clase en <main>:
+     .aula--basico / .aula--intermedio / .aula--avanzado
+   Eso fija --lvl (color del nivel) y --on-lvl (texto sobre ese color).
+   Los ELEMENTOS INTERACTIVOS (botones, stepper, chips de código,
+   tarjetas) adoptan --lvl para estar en armonía con el nivel.
+   EXCEPCIÓN: los CALLOUTS conservan SIEMPRE sus colores semánticos.
+   ============================================================ */
+:root{
+  --surface: var(--white, #fefefe);
+  --paper-2: #e8e3d4;   /* fondo tenue del callout Conexión (Manual GEOZ) */
+  --maxw: 720px;        /* columna única centrada: TODO (stepper, texto, callouts, código) ocupa este ancho */
+  --measure: 100%;      /* el texto llena la columna, no se queda a la izquierda */
+}
+
+/* Nivel: fija color y texto-sobre-color */
+.aula--basico     { --lvl: var(--cyan);   --on-lvl: var(--ink);   }
+.aula--intermedio { --lvl: var(--steel);  --on-lvl: var(--paper); }
+.aula--avanzado   { --lvl: var(--orange); --on-lvl: var(--ink);   }
+
+/* ---------- Barra superior ---------- */
+.aula-bar{
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 20px;
+  padding: 12px 20px; background: var(--surface);
+  border-bottom: 2px solid var(--ink);
+}
+.aula-bar__brand{ font-family: var(--display); font-size: 18px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.aula-bar__course{ font-family: var(--mono); font-size: 12px; color: var(--slate); border-left: 2px solid var(--mist); padding-left: 16px; }
+.aula-bar__spacer{ flex: 1; }
+
+/* ---------- Layout de aula (editorial, amplio) ---------- */
+.aula{ max-width: var(--maxw); margin: 0 auto; padding: 36px 24px 90px; }
+.lesson p{ margin: 0 0 18px; max-width: var(--measure); }
+.lesson h3{ font-family: var(--display); font-size: clamp(22px, 3vw, 28px); color: var(--ink); margin: 40px 0 14px; }
+.lesson ul{ margin: 0 0 18px; padding-left: 22px; max-width: var(--measure); }
+.lesson li{ margin: 0 0 8px; }
+.lesson code{ font-family: var(--mono); background: var(--paper-2); border: 1px solid var(--mist); padding: 1px 5px; }
+.lesson a{ color: var(--steel); }  /* enlaces de cuerpo: steel, por contraste (no --lvl) */
+
+/* ---------- Niveles: glifo de barras ---------- */
+.ga-bars{ display:inline-flex; align-items:flex-end; gap:3px; height:18px; }
+.ga-bars i{ display:block; width:5px; background: var(--mist); }
+.ga-bars i:nth-child(1){ height:8px; } .ga-bars i:nth-child(2){ height:13px; } .ga-bars i:nth-child(3){ height:18px; }
+.ga-bars[data-on="1"] i:nth-child(-n+1),
+.ga-bars[data-on="2"] i:nth-child(-n+2),
+.ga-bars[data-on="3"] i:nth-child(-n+3){ background: var(--lvl, var(--ink)); }
+
+/* ---------- Encabezado de lección (editorial, sin caja) ---------- */
+.ga-lesson-head{ margin: 0 0 36px; }
+.ga-lesson-head__level{
+  display: inline-flex; align-items: center; gap: 10px;
+  color: var(--lvl, var(--ink)); font-family: var(--mono); font-weight: 600;
+  font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; margin: 0 0 16px;
+}
+.ga-lesson-head__title{
+  font-family: var(--display); font-size: clamp(36px, 6.5vw, 64px);
+  line-height: 1.02; letter-spacing: -0.01em; color: var(--ink); margin: 0 0 14px; max-width: 16ch;
+}
+.ga-lesson-head__meta{ font-family: var(--mono); font-size: 13px; color: var(--slate); margin: 0 0 22px; }
+.ga-lesson-head::after{ content:""; display:block; border-top: 4px solid var(--ink); border-bottom: 1px solid var(--ink); height: 8px; }
+
+/* ---------- Stepper: transitar por el tema ---------- */
+.ga-levels{ display:flex; border: 2px solid var(--ink); font-family: var(--mono); margin: 0 0 40px; }
+.ga-levels__step{
+  flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+  padding: 11px 8px; font-weight:600; font-size:12px; letter-spacing:.1em;
+  text-transform:uppercase; color: var(--slate); text-decoration:none;
+  background: var(--surface); border-right: 2px solid var(--ink);
+}
+.ga-levels__step:last-child{ border-right: 0; }
+.ga-levels__step.is-done{ color: var(--ink); }
+.ga-levels__step.is-current.is--basico{ background: var(--cyan); color: var(--ink); }
+.ga-levels__step.is-current.is--intermedio{ background: var(--steel); color: var(--paper); }
+.ga-levels__step.is-current.is--avanzado{ background: var(--orange); color: var(--ink); }
+
+/* ---------- Callouts (SIN redondeo, colores propios — NO adoptan nivel) ---------- */
+.ga-callout{ --c: var(--steel); background: var(--surface); border: 2px solid var(--c); color: var(--ink); font-family: var(--mono); font-size: 15px; line-height: 1.6; margin: 28px auto; max-width: var(--measure); }
+.ga-callout__label{ display:inline-flex; align-items:center; gap:8px; background: var(--c); color: var(--paper); font-family: var(--mono); font-weight:600; font-size:12px; letter-spacing:.12em; text-transform:uppercase; padding: 8px 12px; }
+.ga-callout__label svg{ width:14px; height:14px; flex:0 0 auto; }
+.ga-callout__body{ padding: 16px; }
+.ga-callout__body > :first-child{ margin-top:0; } .ga-callout__body > :last-child{ margin-bottom:0; }
+.ga-callout--nota{ --c: var(--steel); } .ga-callout--consejo{ --c: var(--cyan); } .ga-callout--importante{ --c: var(--ink); } .ga-callout--precaucion{ --c: var(--orange); }
+.ga-callout--conexion{ --c: var(--steel); background: var(--paper-2); }
+.ga-callout--consejo .ga-callout__label, .ga-callout--precaucion .ga-callout__label{ color: var(--ink); }
+
+/* ---------- Tarjeta de recurso (cuadrada, ADOPTA nivel) ---------- */
+.ga-cards{ display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 28px 0; }
+.ga-cards .ga-card{ margin: 0; max-width: none; }
+.ga-card{ display:block; background: var(--surface); border: 2px solid var(--ink); padding: 16px; margin: 28px 0; max-width: var(--measure); text-decoration: none; color: var(--ink); font-family: var(--mono); }
+.ga-card:hover{ border-color: var(--lvl, var(--ink)); }
+.ga-card__kicker{ font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color: var(--lvl, var(--steel)); }
+.ga-card__title{ font-family: var(--display); font-size:18px; margin: 6px 0 4px; }
+.ga-card__desc{ font-size:13px; color: var(--slate); margin:0; }
+
+/* ---------- Bloque de código (cuadrado) con TIPO de lenguaje ----------
+   data-lang legible por máquina. Lenguajes soportados (para el MCP):
+     python · r · bash · shell · sql · javascript · json · html · css · yaml · text
+   La cabecera muestra: <span class="tag">Lenguaje</span> + descriptor
+   (p.ej. "Consola de QGIS", "Terminal", "Entrada", "Salida").
+   El chip del lenguaje ADOPTA el color del nivel. */
+.ga-code{ background: var(--ink); color: var(--paper); margin: 28px 0; max-width: var(--measure); font-family: var(--mono); font-size: 13px; line-height: 1.7; }
+.ga-code__lang{ display:flex; justify-content:space-between; align-items:center; padding: 8px 16px; border-bottom: 1px solid rgba(160,190,198,.3); color: var(--mist); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.ga-code__lang .tag{ background: var(--lvl, var(--mist)); color: var(--on-lvl, var(--ink)); padding: 2px 8px; font-weight: 600; }
+.ga-code pre{ margin: 0; padding: 16px; overflow-x: auto; }
+.ga-code .c{ color: var(--mist); }   /* comentario */
+.ga-code .k{ color: var(--cyan); }   /* palabra clave / comando */
+.ga-code .s{ color: var(--orange); } /* cadena / literal */
+
+/* ── Acordeón (revelar; no evaluable) ───────────────────────── */
+.ga-accordion{ margin: 28px 0; }
+.ga-accordion details{ border: 2px solid var(--ink); margin-bottom: -2px; background: var(--surface); }
+.ga-accordion summary{ cursor: pointer; list-style: none; padding: 13px 16px; font-family: var(--mono); font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ga-accordion summary::-webkit-details-marker{ display: none; }
+.ga-accordion summary::after{ content: "+"; font-family: var(--display); color: var(--lvl, var(--ink)); font-size: 18px; line-height: 1; }
+.ga-accordion details[open] summary::after{ content: "\2013"; }
+.ga-accordion details[open] summary{ border-bottom: 2px solid var(--ink); }
+.ga-accordion summary:hover{ background: var(--paper-2); }
+.ga-accordion .ga-ac__body{ padding: 14px 16px; font-family: var(--mono); font-size: 14px; line-height: 1.6; }
+.ga-accordion .ga-ac__body p{ margin: 0 0 10px; } .ga-accordion .ga-ac__body p:last-child{ margin: 0; }
+
+/* ── Pestañas (variantes: lenguajes, enfoques) ──────────────── */
+.ga-tabs{ margin: 28px 0; border: 2px solid var(--ink); }
+.ga-tabs__nav{ display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--ink); }
+.ga-tabs__tab{ padding: 10px 16px; font-family: var(--mono); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; background: var(--surface); border: 0; border-right: 2px solid var(--ink); cursor: pointer; color: var(--slate); }
+.ga-tabs__tab.is-active{ background: var(--lvl, var(--ink)); color: var(--on-lvl, var(--paper)); }
+.ga-tabs__panel{ display: none; }
+.ga-tabs__panel.is-active{ display: block; }
+.ga-tabs__panel > .ga-code{ margin: 0; border: 0; }
+.ga-tabs__panel > p{ padding: 16px; margin: 0; font-family: var(--mono); font-size: 14px; line-height: 1.6; }
+
+/* ── Tabla comparativa ──────────────────────────────────────── */
+.ga-table{ margin: 28px 0; border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: 13px; line-height: 1.5; }
+.ga-table th, .ga-table td{ border: 2px solid var(--ink); padding: 10px 12px; text-align: left; vertical-align: top; }
+.ga-table thead th{ background: var(--ink); color: var(--paper); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.ga-table tbody th{ background: var(--surface); font-weight: 600; }
+
+/* ── Término con definición (glosario en línea) ─────────────── */
+.ga-term{ position: relative; border-bottom: 2px dotted var(--lvl, var(--steel)); cursor: help; font-weight: 600; outline: none; }
+.ga-term__def{ display: none; position: absolute; left: 0; bottom: calc(100% + 8px); width: min(280px, 80vw); background: var(--ink); color: var(--paper); border: 2px solid var(--ink); padding: 10px 12px; font-family: var(--mono); font-weight: 400; font-size: 12px; line-height: 1.5; z-index: 5; }
+.ga-term:hover .ga-term__def, .ga-term:focus .ga-term__def, .ga-term:focus-within .ga-term__def{ display: block; }
+
+/* ── Terminal / consola (demostrativa · solo lectura · no evaluable) ──
+   Un solo componente; la variante (data-lang) cambia prompt y etiqueta:
+   bash ($) · psql (gis=#) · python (>>>) · r (>) */
+.ga-console{ background: var(--ink); color: var(--paper); margin: 28px 0; max-width: var(--measure); border: 2px solid var(--ink); font-family: var(--mono); font-size: 13px; line-height: 1.7; }
+.ga-console__bar{ display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--slate); color: var(--paper); border-bottom: 2px solid var(--ink); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+.ga-console__tag{ background: var(--lvl, var(--mist)); color: var(--on-lvl, var(--ink)); padding: 2px 8px; font-weight: 600; }
+.ga-console__env{ margin-left: auto; color: var(--mist); text-transform: none; letter-spacing: 0; }
+.ga-console__screen{ padding: 14px; overflow-x: auto; }
+.ga-console__in{ white-space: pre; color: var(--paper); }
+.ga-console__prompt{ color: var(--cyan); font-weight: 600; margin-right: 8px; user-select: none; }
+.ga-console__out{ white-space: pre; color: var(--mist); margin: 2px 0 12px; }
+.ga-console__out:last-child{ margin-bottom: 0; }
+.ga-console .c{ color: var(--mist); }   /* comentario */
+.ga-console .k{ color: var(--cyan); }   /* palabra clave / comando */
+.ga-console .s{ color: var(--orange); } /* cadena / literal */
+
+/* Terminal interactiva (data-interactive): el alumno teclea el comando
+   y obtiene la salida esperada. Guiada, NO evaluable. */
+.ga-console__form{ display: flex; align-items: baseline; }
+.ga-console__input{ flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--paper); font-family: var(--mono); font-size: 13px; line-height: 1.7; padding: 0; caret-color: var(--cyan); }
+.ga-console__input::placeholder{ color: var(--slate); }
+.ga-console__tools{ display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.ga-console__btn{ font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; background: transparent; border: 1px solid var(--mist); color: var(--mist); padding: 3px 8px; cursor: pointer; }
+.ga-console__btn:hover{ border-color: var(--cyan); color: var(--cyan); }
+.ga-console__msg{ font-size: 11px; color: var(--mist); }
+.ga-console__msg.bad{ color: var(--orange); }
+.ga-console__done{ color: var(--cyan); font-size: 12px; font-weight: 600; margin-top: 10px; }
+.ga-console__live{ margin-left: auto; color: var(--cyan); text-transform: none; letter-spacing: 0; font-size: 10px; }
+
+/* ---------- Navegación de lección (prev/next; next ADOPTA nivel) ---------- */
+/* Navegación discreta: botones compactos a los extremos, no bloques enormes */
+.lesson-nav{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top: 48px; border-top:2px solid var(--mist); padding-top:20px; }
+.lesson-nav a, .lesson-nav span{ font-family: var(--mono); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.06em; text-decoration:none; border:2px solid var(--ink); padding: 9px 14px; white-space:nowrap; }
+.lesson-nav .prev{ color: var(--ink); background: var(--surface); }
+.lesson-nav .prev:hover{ background: var(--paper-2); }
+.lesson-nav .next{ color: var(--on-lvl, var(--paper)); background: var(--lvl, var(--ink)); border-color: var(--lvl, var(--ink)); }
+.lesson-nav .next:hover{ filter: brightness(0.92); }
+.lesson-nav .is-disabled{ opacity:.35; pointer-events:none; color: var(--slate); background: var(--surface); border-color: var(--mist); }
+.lesson-nav small{ display:none; }
+
+/* ---------- Pie demo ---------- */
+.aula-foot{ max-width: var(--maxw); margin: 0 auto; padding: 0 24px 40px; font-family: var(--mono); font-size: 12px; color: var(--slate); }
+
+/* ── Flashcards (revelar al voltear · no evaluable) ──────────── */
+.ga-flashcards{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 28px 0; }
+.ga-flashcard{ height: 172px; perspective: 1000px; background: none; border: 0; padding: 0; font-family: var(--mono); text-align: left; cursor: pointer; }
+.ga-flashcard__inner{ position: relative; width: 100%; height: 100%; transition: transform .5s ease; transform-style: preserve-3d; }
+.ga-flashcard.is-flipped .ga-flashcard__inner{ transform: rotateY(180deg); }
+.ga-flashcard__face{ position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 2px solid var(--ink); padding: 16px; display: flex; flex-direction: column; }
+.ga-flashcard__front{ background: var(--surface); }
+.ga-flashcard__back{ background: var(--ink); color: var(--paper); transform: rotateY(180deg); }
+.ga-flashcard:hover .ga-flashcard__front{ border-color: var(--lvl, var(--ink)); }
+.ga-flashcard__label{ font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--slate); margin-bottom: 10px; }
+.ga-flashcard__back .ga-flashcard__label{ color: var(--mist); }
+.ga-flashcard__text{ font-size: 15px; line-height: 1.5; }
+.ga-flashcard__hint{ margin-top: auto; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--slate); }
+.ga-flashcard__back .ga-flashcard__hint{ color: var(--mist); }
+
+/* ── Curso por interacciones (lienzos) + pager + progreso ────── */
+.canvas{ display: none; }
+.canvas.is-active{ display: block; animation: ga-canvasIn .22s ease; }
+@keyframes ga-canvasIn{ from{ opacity: 0; transform: translateY(6px); } to{ opacity: 1; transform: none; } }
+.canvas__kicker{ font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--slate); margin: 0 0 10px; }
+.progress{ display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.progress__seg{ width: 26px; height: 6px; background: var(--mist); }
+.progress__seg.is-done{ background: var(--ink); }
+.progress__seg.is-current{ background: var(--lvl, var(--ink)); }
+.progress__count{ margin-left: auto; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--slate); }
+.lienzo-kit{ border: 2px dashed var(--mist); background: var(--paper-2); padding: 28px 22px; text-align: center; font-family: var(--mono); color: var(--slate); margin: 28px 0; }
+.lienzo-kit strong{ display: block; color: var(--ink); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+.lienzo-kit small{ font-size: 12px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px){
+  .aula-bar__course{ display:none; }
+  .lesson-nav{ flex-direction: column; }
+}

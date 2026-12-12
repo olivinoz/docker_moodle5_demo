@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>R · Análisis espacial con sf · Intermedio | G-Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="recursos/favicon-png-70ead0fc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="recursos/geoz-css-666b31b8.css">
+<link rel="stylesheet" href="recursos/aula-kit.css">
+<link rel="stylesheet" href="recursos/practica-kit.css">
+<script src="recursos/aula-kit.js" defer></script>
+<script src="recursos/practica-kit.js" defer></script>
+</head>
+<body>
+
+<header class="aula-bar">
+  <a href="panel.html" class="aula-bar__brand">G-Academy</a>
+  <span class="aula-bar__course">R · Análisis espacial con sf</span>
+  <span class="aula-bar__spacer"></span>
+</header>
+
+<main class="aula aula--intermedio pk" data-course data-end="panel.html">
+
+  <header class="ga-lesson-head">
+    <div class="ga-lesson-head__level"><span class="ga-bars" data-on="2"><i></i><i></i><i></i></span>Intermedio</div>
+    <h1 class="ga-lesson-head__title">¿Cuántos comercios hay en cada barrio?</h1>
+    <div class="progress" aria-label="Progreso del curso">
+      <span class="progress__seg"></span><span class="progress__seg"></span><span class="progress__seg"></span><span class="progress__seg"></span><span class="progress__seg"></span>
+      <span class="progress__count"></span>
+    </div>
+  </header>
+
+  <article class="lesson">
+
+    <!-- 1 -->
+    <section class="canvas" data-canvas="1">
+      <p class="canvas__kicker">Interacción 1 · El problema</p>
+      <p>Tienes dos capas: <strong>barrios</strong> (polígonos) y <strong>comercios</strong> (puntos). Quieres saber cuántos comercios caen dentro de cada barrio. Eso es una <span class="ga-term" tabindex="0">unión espacial<span class="ga-term__def">Spatial join: combinar dos capas según su relación geográfica (por ejemplo, qué punto cae dentro de qué polígono), no según una columna común.</span></span>.</p>
+      <p>En R lo resolvemos con el paquete <code>sf</code> en tres pasos: cargar, unir por localización y contar.</p>
+      <div class="ga-callout ga-callout--nota">
+        <span class="ga-callout__label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 4.5h.01" stroke-linecap="round"/></svg> Nota</span>
+        <div class="ga-callout__body"><p>La unión espacial no necesita una columna en común entre las capas: la relación es la geometría misma.</p></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="canvas" data-canvas="2">
+      <p class="canvas__kicker">Interacción 2 · Cargar las capas</p>
+      <p>Carga ambas capas con <code>st_read</code>. Escribe cada línea en la consola de R:</p>
+      <figure class="ga-console" data-lang="r" data-interactive>
+        <figcaption class="ga-console__bar"><span class="ga-console__tag">r</span><span class="ga-console__env">R 4.4</span><span class="ga-console__live">● interactivo</span></figcaption>
+        <div class="ga-console__screen"></div>
+        <script type="application/json" class="ga-console__steps">
+        [
+          { "prompt":">", "cmd":"library(sf)", "out":"" },
+          { "prompt":">", "cmd":"barrios <- st_read(\"barrios.shp\")", "out":"Reading layer `barrios' ... 12 features and 2 fields\nGeometry type: POLYGON   CRS: EPSG:4326" },
+          { "prompt":">", "cmd":"comercios <- st_read(\"comercios.shp\")", "out":"Reading layer `comercios' ... 1860 features and 4 fields\nGeometry type: POINT   CRS: EPSG:4326" }
+        ]
+        </script>
+      </figure>
+      <div class="ga-callout ga-callout--consejo">
+        <span class="ga-callout__label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" stroke-linecap="round"/><circle cx="8" cy="8" r="3"/></svg> Consejo</span>
+        <div class="ga-callout__body"><p>Antes de unir, asegúrate de que ambas capas comparten el mismo <span class="ga-term" tabindex="0">CRS<span class="ga-term__def">Coordinate Reference System: el sistema de coordenadas. Si no coincide entre capas, la unión espacial falla o da resultados erróneos.</span></span>. Aquí ambas son EPSG:4326.</p></div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="canvas" data-canvas="3">
+      <p class="canvas__kicker">Interacción 3 · La idea de la unión</p>
+      <p>Con <code>st_join</code>, a cada <strong>comercio</strong> (punto) le pegamos la columna <code>barrio</code> del polígono que lo contiene. El predicado por defecto es <code>st_intersects</code>, que para puntos dentro de polígonos equivale a “está dentro de”.</p>
+      <div class="ga-tabs" data-tabs>
+        <div class="ga-tabs__nav">
+          <button class="ga-tabs__tab is-active" data-tab="t1">Qué hace</button>
+          <button class="ga-tabs__tab" data-tab="t2">Código</button>
+        </div>
+        <div class="ga-tabs__panel is-active" data-panel="t1">
+          <p>Cada punto se queda con el nombre del barrio donde cae. Luego solo hay que contar cuántos puntos tiene cada barrio.</p>
+        </div>
+        <div class="ga-tabs__panel" data-panel="t2">
+          <figure class="ga-code" data-lang="r">
+            <figcaption class="ga-code__lang"><span class="tag">r</span><span>sf + dplyr</span></figcaption>
+            <pre><span class="k">library</span>(dplyr)
+union &lt;- st_join(comercios, barrios[<span class="s">"barrio"</span>])
+conteo &lt;- count(as.data.frame(union), barrio)</pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="canvas" data-canvas="4">
+      <p class="canvas__kicker">Interacción 4 · Unir y contar</p>
+      <p>Haz la unión y cuenta. Escribe cada línea:</p>
+      <figure class="ga-console" data-lang="r" data-interactive>
+        <figcaption class="ga-console__bar"><span class="ga-console__tag">r</span><span class="ga-console__env">R 4.4</span><span class="ga-console__live">● interactivo</span></figcaption>
+        <div class="ga-console__screen"></div>
+        <script type="application/json" class="ga-console__steps">
+        [
+          { "prompt":">", "cmd":"union <- st_join(comercios, barrios[\"barrio\"])", "out":"" },
+          { "prompt":">", "cmd":"table(union$barrio)", "out":"\n   Centro     Norte  Poniente   Oriente\n      512       338       471       539" }
+        ]
+        </script>
+      </figure>
+      <div class="ga-callout ga-callout--importante">
+        <span class="ga-callout__label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 1.5 15 14H1z"/><path d="M8 6v4M8 12h.01" stroke-linecap="round"/></svg> Importante</span>
+        <div class="ga-callout__body"><p>Si un comercio no cae en ningún barrio, su <code>barrio</code> queda como <code>NA</code>. Revisa esos casos: suelen ser puntos fuera del área o con CRS mal asignado.</p></div>
+      </div>
+    </section>
+
+    <!-- 5 · Evaluación de tacómetro -->
+    <section class="canvas" data-canvas="5">
+      <p class="canvas__kicker">Interacción 5 · Evaluación</p>
+      <p>Comprueba lo aprendido. Necesitas <strong>80%</strong> para completar el módulo.</p>
+      <div class="pk-quiz" data-quiz data-pass="80" data-next-url="panel.html">
+        <script type="application/json">
+        { "title": "Unión espacial en R · comprobación",
+          "questions": [
+            { "q": "¿Qué resuelve una unión espacial (st_join)?", "opts": ["Combinar capas por una columna común", "Combinar capas según su relación geográfica", "Ordenar una tabla", "Cambiar el CRS"], "correct": 1 },
+            { "q": "¿Qué paquete de R usamos para datos vectoriales?", "opts": ["ggplot2", "sf", "raster", "readr"], "correct": 1 },
+            { "q": "Antes de unir dos capas hay que asegurar que comparten…", "opts": ["el mismo número de filas", "el mismo CRS", "la misma extensión", "el mismo nombre de archivo"], "correct": 1 },
+            { "q": "Tras st_join, un punto fuera de todo polígono queda con barrio…", "opts": ["0", "NA", "el primer barrio", "error"], "correct": 1 },
+            { "q": "El predicado por defecto de st_join para puntos en polígonos es…", "opts": ["st_touches", "st_intersects", "st_disjoint", "st_equals"], "correct": 1 }
+          ] }
+        </script>
+      </div>
+    </section>
+
+    <nav class="lesson-nav" aria-label="Navegación de interacciones">
+      <a href="#" class="prev" data-prev>← Anterior</a>
+      <a href="#" class="next" data-next>Siguiente →</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="aula-foot">G-Academy · Demo estática · aula-kit + practica-kit · Intermedio</footer>
+</body>
+</html>
