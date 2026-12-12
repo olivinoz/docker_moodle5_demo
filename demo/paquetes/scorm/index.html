@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Actividad · G-Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="recursos/geoz-css-666b31b8.css">
+<link rel="stylesheet" href="recursos/aula-kit.css">
+<link rel="stylesheet" href="recursos/practica-kit.css">
+<script src="recursos/aula-kit.js" defer></script>
+<script src="recursos/practica-kit.js" defer></script>
+</head>
+<body>
+<!-- SCORM SCO: una sola actividad por paquete.
+     Cambia el NIVEL (aula--basico | aula--intermedio | aula--avanzado)
+     y sustituye el JSON de la actividad. data-report="scorm" hace que
+     al terminar se registre la nota en Moodle. -->
+<main class="aula aula--basico pk" style="padding-top:28px">
+
+  <div class="pk-quiz" data-quiz data-pass="80" data-report="scorm">
+    <script type="application/json">
+    { "title": "Actividad de ejemplo",
+      "questions": [
+        { "q": "Pregunta 1", "opts": ["Opción A", "Opción B", "Opción C", "Opción D"], "correct": 0 },
+        { "q": "Pregunta 2", "opts": ["Opción A", "Opción B", "Opción C", "Opción D"], "correct": 1 }
+      ] }
+    </script>
+  </div>
+
+  <!-- Alternativa drag & drop (descomenta y borra el quiz de arriba):
+  <div class="pk-dnd" data-dnd data-pass="80" data-report="scorm">
+    <script type="application/json">
+    { "hint": "Arrastra cada ficha a su columna.",
+      "zones": [ { "id": "a", "title": "Columna A" }, { "id": "b", "title": "Columna B" } ],
+      "items": [ { "text": "Ficha 1", "cat": "a" }, { "text": "Ficha 2", "cat": "b" } ] }
+    </script>
+  </div>
+  -->
+
+</main>
+</body>
+</html>

@@ -30,6 +30,47 @@
 
   function polar(r, pct){ var t = Math.PI * (1 - pct / 100); return { x: 100 + r * Math.cos(t), y: 100 - r * Math.sin(t) }; }
 
+  /* ── Reportador de calificación (puente de runtime) ───────────
+     Activa por elemento con data-report="scorm" (o "none", por defecto).
+     - SCORM: localiza la API del LMS (1.2 o 2004) y registra
+       score + estado de aprobación/completado. Moodle guarda la nota.
+     - Siempre emite el evento DOM 'ga:activity-result' para otras
+       integraciones (LTI, xAPI, host propio).
+     - Fuera de un LMS (demo/Pages): no hace nada. */
+  function findSCORM(win){
+    var w = win, n = 0;
+    while (w && n < 12){
+      try { if (w.API_1484_11) return { v: '2004', api: w.API_1484_11 }; if (w.API) return { v: '1.2', api: w.API }; } catch (e) {}
+      if (w.parent === w) break; w = w.parent; n++;
+    }
+    try { if (win.opener) return findSCORM(win.opener); } catch (e) {}
+    return null;
+  }
+  function reportResult(box, r){
+    try { box.dispatchEvent(new CustomEvent('ga:activity-result', { bubbles: true, detail: r })); } catch (e) {}
+    var mode = (box.dataset.report || 'none').toLowerCase();
+    if (mode.indexOf('scorm') === -1) return;
+    var s = findSCORM(window); if (!s) return;
+    var api = s.api, scaled = r.max ? (r.score / r.max) : 0;
+    try {
+      if (s.v === '2004'){
+        api.SetValue('cmi.score.raw', String(r.score));
+        api.SetValue('cmi.score.min', '0');
+        api.SetValue('cmi.score.max', String(r.max));
+        api.SetValue('cmi.score.scaled', scaled.toFixed(4));
+        api.SetValue('cmi.success_status', r.passed ? 'passed' : 'failed');
+        api.SetValue('cmi.completion_status', 'completed');
+        api.Commit('');
+      } else {
+        api.LMSSetValue('cmi.core.score.raw', String(r.score));
+        api.LMSSetValue('cmi.core.score.min', '0');
+        api.LMSSetValue('cmi.core.score.max', String(r.max));
+        api.LMSSetValue('cmi.core.lesson_status', r.passed ? 'passed' : 'failed');
+        api.LMSCommit('');
+      }
+    } catch (e) {}
+  }
+
   /* ── QUIZ con tacómetro ───────────────────────────────────── */
   function initQuiz(box){
     var cfg = cfgOf(box), PASS = passOf(box), NEXT = nextUrlOf(box);
@@ -78,6 +119,7 @@
     function renderResult(){
       var total = deck.length, pct = Math.round(score / total * 100), passed = pct >= PASS;
       var minN = Math.ceil(PASS / 100 * total), color = passed ? '#2f7d4f' : '#c0392b';
+      reportResult(box, { id: 'quiz', score: score, max: total, pct: pct, passed: passed });
       var ARC = Math.PI * 80, tick = polar(88, PASS), tickIn = polar(72, PASS), tickLab = polar(101, PASS), n0 = polar(66, 0);
       box.querySelector('.pk-quiz__head').style.display = 'none';
       box.querySelector('.pk-quiz__foot').style.display = 'none';
@@ -180,6 +222,7 @@
         if (cat === t.dataset.cat){ t.classList.add('is-correct'); score++; } else { t.classList.add('is-wrong'); }
       });
       var pct = Math.round(score / total * 100), passed = pct >= PASS;
+      reportResult(box, { id: 'dnd', score: score, max: total, pct: pct, passed: passed });
       foot.innerHTML =
         '<span class="pk-fb ' + (passed ? 'ok' : 'no') + '">' + (passed ? '✓ Aprobado · ' : '✗ No alcanzado · ') + score + ' de ' + total + ' (' + pct + '%)</span>' +
         '<span style="margin-left:auto;display:flex;gap:10px">' +

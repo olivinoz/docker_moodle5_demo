@@ -187,6 +187,13 @@
       "js": "recursos/practica-kit.js",
       "colores": "la UI adopta --lvl del nivel; el feedback acierto/error usa verde/rojo semánticos + icono (✓/✗), nunca solo color",
       "gating": "data-pass fija el umbral (% para aprobar). Si se alcanza → 'Siguiente lección'; si no → 'Reintentar' (no avanza). data-next-url fija el destino al aprobar.",
+      "registro_calificacion": {
+        "atributo": "data-report",
+        "valores": { "none": "autoevaluación, no reporta (demo/Pages)", "scorm": "registra score + aprobado/completado en el LMS (SCORM 1.2/2004)" },
+        "evento_dom": "ga:activity-result { id, score, max, pct, passed } — para integrar por LTI/xAPI u otro host",
+        "donde": "El puente vive en practica-kit.js (reportador). El MCP solo arma; Moodle guarda la nota en tiempo de ejecución.",
+        "empaquetado": "Plantilla SCORM en demo/paquetes/scorm/ (manifiesto + envoltorio + construir.sh). Un paquete por actividad; compuerta 80% vía 'Restricción de acceso' de Moodle."
+      },
       "elementos": [
         {
           "id": "quiz-tacometro",
