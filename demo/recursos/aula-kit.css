@@ -211,7 +211,7 @@
 .canvas{ display: none; }
 .canvas.is-active{ display: block; animation: ga-canvasIn .22s ease; }
 @keyframes ga-canvasIn{ from{ opacity: 0; transform: translateY(6px); } to{ opacity: 1; transform: none; } }
-.canvas__kicker{ font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--slate); margin: 0 0 10px; }
+.canvas__kicker{ display: none; }  /* "Interacción N · ..." oculto a petición; el dato sigue en el HTML por si el MCP lo necesita */
 .progress{ display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
 .progress__seg{ width: 26px; height: 6px; background: var(--mist); }
 .progress__seg.is-done{ background: var(--ink); }
