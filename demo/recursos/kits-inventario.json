@@ -56,6 +56,17 @@
           }
         },
         {
+          "id": "barra-superior",
+          "nombre": "Barra superior del aula",
+          "evaluable": false,
+          "selector": ".aula-bar",
+          "regla": "El texto de la barra muestra el NOMBRE DEL CURSO (el mismo que en la biblioteca), NO el de la lección. El nombre de la lección va solo en el H1 del encabezado (ga-lesson-head__title).",
+          "slots": {
+            "marca": { "tipo": "texto", "valor_fijo": "G-Academy", "selector": ".aula-bar__brand" },
+            "curso": { "tipo": "texto", "requerido": true, "selector": ".aula-bar__course", "nota": "nombre del curso tal como aparece en la biblioteca, p. ej. 'PostGIS · Proximidad e índices · Avanzado'" }
+          }
+        },
+        {
           "id": "stepper-niveles",
           "nombre": "Transitar entre niveles del mismo tema",
           "evaluable": false,
