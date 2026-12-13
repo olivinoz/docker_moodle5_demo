@@ -15,6 +15,9 @@ mkdir -p "$dst/assets/recursos" "$dst/assets/paquetes/scorm" "$dst/references/ej
 cp "$here/geoz-css-666b31b8.css" "$here/aula-kit.css" "$here/aula-kit.js" \
    "$here/practica-kit.css" "$here/practica-kit.js" "$dst/assets/recursos/"
 
+# SKILL.md (fuente en el demo; se copia a la raíz de la skill)
+cp "$here/gea-aula-kit.SKILL.md" "$dst/SKILL.md"
+
 # Inventario (reglas para la skill)
 cp "$here/kits-inventario.json" "$dst/references/"
 
@@ -29,4 +32,4 @@ cp "$demo/curso-shp-basico.html" "$demo/curso-r-intermedio.html" "$demo/curso-po
    "$demo/practica-quiz-demo.html" "$demo/practica-dnd-demo.html" "$dst/references/ejemplos/"
 
 echo "Sincronizado a: $dst"
-echo "  assets/recursos/ (5) · references/kits-inventario.json · assets/paquetes/scorm/ (4) · references/ejemplos/ (7)"
+echo "  SKILL.md · assets/recursos/ (5) · references/kits-inventario.json · assets/paquetes/scorm/ (4) · references/ejemplos/ (7)"
